@@ -11,22 +11,19 @@ import t from "./tables.module.css";
 import styles from "./CustomersView.module.css";
 
 /**
- * Customers: who they are, what they did in the selected range, which of them
- * support spends its day on, and which of those are worth a phone call.
- *
- * TWO KINDS OF FIGURE, LABELLED APART. The base (buyers, VIPs, segments) is a
- * snapshot — `customers` holds current state, not a history — so it reads
- * "today" whatever the range. The `ranged` rows between them are server-rendered
- * by the page and passed in, so they follow the filter bar.
+ * Customers: the redesigned analysis on top (`top`, server-rendered by the
+ * page: overview, evolution, sources, segments, retention, product loyalty),
+ * then the tools — the VIP rule and the Segment Finder — and support: which
+ * VIPs support spends its day on, and which are worth a phone call.
  *
  * "use client" for one reason: the call list re-sorts between lifetime spend
  * and longest wait, two different questions that cannot both be the server's
  * order.
  */
-export function CustomersView({ panel, ranged }: { panel: CustomerPanel; ranged?: ReactNode }) {
+export function CustomersView({ panel, top }: { panel: CustomerPanel; top?: ReactNode }) {
   const tr = useT();
-  const { compactNumber, euros, integer, percent } = useFormat();
-  const { segments, base, vip, vipRule, vipByCategory, atRisk, spendExposed } = panel;
+  const { euros, integer, percent } = useFormat();
+  const { base, vip, vipRule, vipByCategory, atRisk, spendExposed } = panel;
   const [sort, setSort] = useState<AtRiskSort>("spend");
   const callList = useMemo(() => sortAtRisk(atRisk, sort), [atRisk, sort]);
 
@@ -34,58 +31,21 @@ export function CustomersView({ panel, ranged }: { panel: CustomerPanel; ranged?
     return <EmptyState>{tr("insights.customers.none")}</EmptyState>;
   }
 
-  const { customers, buyers, repeatBuyers, marketingOptedIn } = base;
   const linked = vip?.ticketsLinked ?? 0;
 
   return (
     <>
+      {top}
+
+      <SectionLabel aside={tr("insights.customers.asOfSync")}>{tr("insights.cx.tools")}</SectionLabel>
       <VipRuleCard
         rule={vipRule}
         current={vip ? { vipCustomers: vip.customers, buyersInWindow: vip.buyersInWindow } : null}
       />
 
-      <SectionLabel aside={tr("insights.customers.asOfSync")}>{tr("insights.customers.baseToday")}</SectionLabel>
-      <Grid pin="base" label={tr("insights.customers.baseToday")}>
-        <KpiCard
-          label={tr("insights.customers.buyers")}
-          value={compactNumber(buyers)}
-          unit={tr("insights.customers.onFile", { n: compactNumber(customers) })}
-          sub={[{ label: tr("insights.customers.everOrdered"), value: percent(buyers, customers) }]}
-        />
-        <KpiCard
-          label={tr("insights.customers.repeatBuyers")}
-          value={compactNumber(repeatBuyers)}
-          sub={[{ label: tr("insights.customers.ofBuyers"), value: percent(repeatBuyers, buyers) }]}
-        />
-        <KpiCard
-          label={tr("insights.customers.vips")}
-          value={vip ? compactNumber(vip.customers) : "—"}
-          sub={
-            vip && vipRule
-              ? [{ label: tr("insights.customers.ofWindow", { n: integer(vip.buyersInWindow), months: vipRule.windowMonths }), value: percent(vip.customers, vip.buyersInWindow) }]
-              : [{ label: tr("insights.customers.noRule"), value: tr("insights.customers.setAbove") }]
-          }
-        />
-        <KpiCard
-          label={tr("insights.customers.optIns")}
-          value={compactNumber(marketingOptedIn)}
-          sub={[
-            { label: tr("insights.customers.ofCustomers"), value: percent(marketingOptedIn, customers) },
-            { label: tr("insights.customers.ofBuyers"), value: percent(marketingOptedIn, buyers) },
-          ]}
-        />
-      </Grid>
-
       <Grid min={100} pin="segment-finder" label={tr("insights.customers.finder")}>
         <SegmentFinder />
       </Grid>
-
-      {ranged ? (
-        <>
-          <SectionLabel aside={tr("insights.customers.rangedAside")}>{tr("insights.customers.inRange")}</SectionLabel>
-          {ranged}
-        </>
-      ) : null}
 
       <SectionLabel aside={tr("insights.customers.openToday")}>{tr("insights.customers.inSupport")}</SectionLabel>
       <Grid pin="support" label={tr("insights.customers.vipsInSupport")}>
@@ -191,7 +151,7 @@ export function CustomersView({ panel, ranged }: { panel: CustomerPanel; ranged?
         </Card>
       </Grid>
 
-      <Grid min={26} pin="segments" label={tr("insights.customers.segmentsRow")}>
+      <Grid min={26} pin="vip-subjects" label={tr("insights.customers.vipAbout")}>
         <Card title={tr("insights.customers.vipAbout")}>
           {vipByCategory.length === 0 ? (
             <EmptyState>{tr("insights.customers.noVipSubject")}</EmptyState>
@@ -206,41 +166,6 @@ export function CustomersView({ panel, ranged }: { panel: CustomerPanel; ranged?
               }))}
             />
           )}
-        </Card>
-        <Card title={tr("insights.customers.rfm")} aside={<span>{tr("insights.customers.rfmAside")}</span>}>
-          <div className={t.wrap}>
-            <table className={t.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{tr("insights.customers.segment")}</th>
-                  <th scope="col" className={t.n}>{tr("insights.sales.customers")}</th>
-                  <th scope="col" className={t.n}>{tr("insights.customers.buyers")}</th>
-                  <th scope="col" className={t.n}>{tr("insights.customers.repeat2")}</th>
-                  <th scope="col" className={t.n}>{tr("insights.customers.totalSpent")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {segments.map((segment) => (
-                  <tr key={segment.rfmGroup ?? "none"}>
-                    <th scope="row">{segment.label ?? <span className={t.muted}>{tr("insights.customers.noSegment")}</span>}</th>
-                    <td className={t.n}>{integer(segment.customers)}</td>
-                    <td className={t.n}>{integer(segment.buyers)}</td>
-                    <td className={t.n}>{integer(segment.repeatBuyers)}</td>
-                    <td className={t.n}>{euros(segment.totalSpent)}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row">{tr("insights.customers.allSegments")}</th>
-                  <td className={t.n}>{integer(customers)}</td>
-                  <td className={t.n}>{integer(buyers)}</td>
-                  <td className={t.n}>{integer(repeatBuyers)}</td>
-                  <td className={t.n}>{euros(segments.reduce((sum, s) => sum + s.totalSpent, 0))}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
         </Card>
       </Grid>
     </>

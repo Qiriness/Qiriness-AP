@@ -293,6 +293,12 @@ export const RPC = {
   INSIGHTS_ORDERS_SERIES: 'insights_orders_series',
   INSIGHTS_ORDERS_BY_CHANNEL: 'insights_orders_by_channel',
   INSIGHTS_CUSTOMER_MIX: 'insights_customer_mix',
+  // The Customers panel (01_customer_insights.sql): one population, cohorts that wait.
+  INSIGHTS_CUSTOMER_SPLIT: 'insights_customer_split',
+  INSIGHTS_CUSTOMER_COHORTS: 'insights_customer_cohorts',
+  INSIGHTS_CUSTOMER_ACQUISITION_QUALITY: 'insights_customer_acquisition_quality',
+  INSIGHTS_CUSTOMER_SEGMENTS: 'insights_customer_segments',
+  INSIGHTS_FIRST_PRODUCT_REPEAT: 'insights_first_product_repeat',
   INSIGHTS_FULFILMENT_BUCKETS: 'insights_fulfilment_buckets',
   INSIGHTS_FULFILMENT_CARRIERS: 'insights_fulfilment_carriers',
   INSIGHTS_PRODUCT_SALES: 'insights_product_sales',

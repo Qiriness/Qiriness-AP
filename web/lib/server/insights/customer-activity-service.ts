@@ -1,6 +1,7 @@
 /**
- * The ranged half of the Customers panel: how often people ordered, how the
- * newsletter moved, and how many first-time buyers it had captured.
+ * The newsletter's movement and how many first-time buyers it captured, for
+ * Marketing & funnel. (Orders per customer, once the Customers panel's ranged
+ * row, was replaced by the redesigned panel on 2026-12-04.)
  *
  * PEOPLE, SO NEVER MARKETPLACES. Amazon and Yves Rocher mint one customer per
  * order; counted here they would fill the "ordered once" column and read as
@@ -23,9 +24,8 @@ import {
   fillSeries,
   windowCovered,
 } from "../../../../scripts/lib/insights-range.mjs";
-import type { BucketState, CapturePoint, Compared, CustomerActivity, MarketingSummary, NewsletterActivity } from "../../types";
+import type { BucketState, CapturePoint, Compared, MarketingSummary, NewsletterActivity } from "../../types";
 import { orderArgs, rangeArgs, type InsightsContext } from "./context";
-import { foldOrdersPerCustomer } from "./order-frequency";
 import { ordersCoverage } from "./orders";
 import { toSeries } from "./series";
 import { callRpc, callRpcOne, count } from "./shared";
@@ -36,14 +36,6 @@ import { callRpc, callRpcOne, count } from "./shared";
  * is passed to SQL.
  */
 const CHECKOUT_MINUTES = 60;
-
-export async function getCustomerActivity(ctx: InsightsContext): Promise<CustomerActivity> {
-  const rows = await callRpc<Record<string, unknown>>(
-    RPC.INSIGHTS_ORDERS_PER_CUSTOMER,
-    orderArgs(ctx, ctx.range, "shopify")
-  );
-  return { ordersPerCustomer: foldOrdersPerCustomer(rows) };
-}
 
 /**
  * The newsletter's movement and what it captured, for the Marketing panel.

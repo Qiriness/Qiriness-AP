@@ -110,7 +110,7 @@ overlapping slices — see `DECISIONS.md § Insights`.
 | --- | --- |
 | Fulfilment | `order_fulfilment_timing` (base, per order; also carries `total_refunded` + `return_status`) |
 | Support | `ticket_reply_times` (base, per ticket) · `support_by_month` |
-| Customers | `customer_ticket_facts` (read only through the 86 aggregates: `customer_vip_ticket_stats` / `_categories` / `customer_vip_call_list`) · `customer_segment_totals` |
+| Customers | `customer_ticket_facts` (read only through the 86 aggregates: `customer_vip_ticket_stats` / `_categories` / `customer_vip_call_list`) · `customer_segment_totals` · the Customers panel's functions (`archive/01_customer_insights.sql`, applied 2026-12-04): `customer_purchases` (the one population: own-store, uncancelled, net > 0, with each customer's 1st and 2nd order), `insights_customer_split` / `_cohorts` / `_acquisition_quality` / `_segments`, `insights_first_product_repeat` |
 
 The whole-book views (`fulfilment_summary`, `fulfilment_by_*`, `support_by_category`, `support_purchase_*`, `agent_pipeline_funnel`, `investigation_*`, `llm_usage_*`, 16 in all) were dropped by `93_drop_superseded_views.sql` (2026-10-12): the ranged functions below replaced them and nothing read them.
 

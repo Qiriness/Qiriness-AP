@@ -2223,3 +2223,11 @@ After the web deploy, open `/storefront-agent` as management:
 2. **Card:** after the web deploy, open `/storefront-agent` as management. « Chat limits » shows two empty fields (placeholders 500 and 40) and « Last 24 hours: N of 500 messages ». Enter 5000 and 30, save: the line reads « of 5,000 », and the shop's row holds 5000 / 30. Empty a field and save: back to the default.
 3. **Applied by the chat:** set the per-conversation cap to 2 on staging; the third message of a new conversation shows « Cette conversation a atteint sa limite de messages… » with « Nouvelle conversation », which opens a fresh chat that answers. Put the cap back.
 4. **Contact role:** `PUT /api/storefront-agent/caps` answers 403.
+
+## Insights → Customers, redesigned (2026-12-04) — open
+
+1. ~~**Migration**~~ **done 2026-12-04:** applied, baseline regenerated (identical to production), file in `archive/`. Rendered locally on live data the same day: 624 customers (334 new, 290 returning), 90-day repeat 12.8%, LTV €119.
+2. **Figures, last 30 days, Qiriness:** purchasing customers ≈ new + returning (623 = 333 + 290 measured on 2026-12-04 in PGlite); the Sales panel's « new vs returning » counts may differ slightly — it counts €0 and fully refunded orders, this panel does not.
+3. **Sources:** the bars' new-customer total is close to Marketing's « new customers » for the same model and range; switching the model changes both; Unattributed is hatched and last. Channel quality shows n per row; rows under 30 are faded.
+4. **Heatmap:** recent cohort months show hatched « still filling » cells (no number) at 60 / 90 / 180 days; hovering a cell gives its counts.
+5. **Look:** desktop and a narrow window — the KPI row, two-up rows and segment cards reflow without overflow; French and English.
