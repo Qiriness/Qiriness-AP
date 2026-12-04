@@ -155,9 +155,12 @@ export function KpiCard({
   tone,
   action,
   span,
+  spark,
 }: {
   label: string;
   value: ReactNode;
+  /** A small trend beside the figure (Sparkline): its recent shape, never a second number. */
+  spark?: ReactNode;
   /** Small text after the figure: "orders", "of 207". */
   unit?: ReactNode;
   delta?: ReactNode;
@@ -180,6 +183,7 @@ export function KpiCard({
       <p className={styles.kpiFigure}>
         <span className={styles.kpiValue}>{value}</span>
         {unit ? <span className={styles.kpiUnit}>{unit}</span> : null}
+        {spark ? <span className={styles.kpiSpark}>{spark}</span> : null}
       </p>
       {delta ? <div className={styles.kpiDelta}>{delta}</div> : null}
       {sub && sub.length > 0 ? (

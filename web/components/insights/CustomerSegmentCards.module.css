@@ -1,0 +1,116 @@
+/* The kit's card, compact, with a top edge per segment (identity, not status). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.vip {
+  border-top-color: var(--gold-strong);
+}
+.active_repeat {
+  border-top-color: var(--chart-1);
+}
+.one_time {
+  border-top-color: var(--chart-3);
+}
+.at_risk {
+  border-top-color: var(--chart-2);
+}
+.lapsed {
+  border-top-color: var(--mist);
+}
+
+.head {
+  min-height: 2.6em;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+
+.rule {
+  margin: 2px 0 0;
+  font-size: var(--text-caption);
+  color: var(--text-subtle);
+  line-height: 1.35;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.count {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.pct {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.track {
+  display: block;
+  height: 0.375rem;
+  background: var(--mist-050);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--chart-line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--mist-050);
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted {
+  font-weight: var(--weight-regular);
+  color: var(--text-subtle);
+}

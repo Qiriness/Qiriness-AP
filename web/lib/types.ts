@@ -2416,16 +2416,6 @@ export interface CustomerPanel {
 }
 
 /**
- * What customers DID inside the selected range — the ranged half of the
- * Customers panel, beside the snapshot above. People, so marketplace orders are
- * left out throughout (they mint one customer per order).
- */
-export interface CustomerActivity {
-  /** Customers by how many orders they placed in the range; the last bucket is "N or more". */
-  ordersPerCustomer: { orders: number; orMore: boolean; customers: number }[];
-}
-
-/**
  * The newsletter, in the selected range. It lives on Marketing & funnel rather
  * than Customers (2026-09-23): the list is a marketing channel, and the reader
  * asking about it is the one reading acquisition and promotions.

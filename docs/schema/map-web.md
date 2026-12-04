@@ -224,7 +224,10 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |   |                            # PromotionsSection (on Sales) · InventoryCard (stock
 |   |   |                            # table, Overview + Fulfilment) · FulfilmentView ·
 |   |   |                            # OpenOrders · SupportView + TopicMap · CustomersView +
-|   |   |                            # VipRuleCard + SegmentFinder + CustomerActivityRows · AgentView ·
+|   |   |                            # CustomerOverview (6 KPI + Sparkline) + CustomerEvolution +
+|   |   |                            # CustomerSources + CustomerSegmentCards + CohortHeatmap +
+|   |   |                            # ProductLoyaltyChart (on top) + VipRuleCard + SegmentFinder ·
+|   |   |                            # AgentView ·
 |   |   |                            # SocialReportDownload (organic All platforms footer:
 |   |   |                            # calendar end month, 1/6/12 months, platform inclusion) +
 |   |   |                            # SocialView (organic / paid) + SocialHeader (network,
@@ -347,8 +350,9 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |                             # with coverage) · orders (shared by sales +
 |   |                             # fulfilment) · one service per panel: sales ·
 |   |                             # fulfilment · support · customers (+ customer-
-|   |                             # activity for the ranged rows, + newsletter
-|   |                             # movement) · agent · overview · marketing ·
+|   |                             # insights: split, cohorts, segments, product
+|   |                             # loyalty, sources via ShopifyQL; + customer-
+|   |                             # activity: newsletter movement) · agent · overview · marketing ·
 |   |                             # inventory (stock at risk, now) · marketing
 |   |                             # (?tab= -> marketing-performance-service: ladder +
 |   |                             # attributed sales + traffic + ads (social-service

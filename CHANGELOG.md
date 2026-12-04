@@ -10,6 +10,20 @@ Three sibling files carry the other halves, and this one deliberately does not d
 
 ---
 
+## Insights → Customers, redesigned: overview, evolution, sources, segments, retention, product loyalty (2026-12-04)
+
+`DECISIONS.md` § Insights → « The Customers panel, redesigned: one population, cohorts that wait ».
+
+- **Overview:** purchasing, new and returning customers, returning %, 90-day repeat rate and 12-month LTV, each with its change against the previous period and a 12-month sparkline. The last two read lagged cohorts and name them.
+- **Evolution:** new vs returning per month, customers or net revenue, twelve months at least.
+- **Sources:** Shopify attribution per channel (Meta Ads, Google Ads, Organic, Email, Direct, Referral, Other, Unattributed), new customers acquired vs returning-customer orders, or revenue; the attribution model switch; a channel-quality view (90-day repeat rate and 12-month LTV by acquisition channel) from each first order's channel (ShopifyQL by `order_id`) joined to the order history.
+- **Segments:** VIP / Loyal (the shop's rule), active repeat, one-time, at risk, lapsed — mutually exclusive, with count, share of customers and share of the range's revenue.
+- **Retention:** a heatmap of cumulative second-purchase rate at 30 / 60 / 90 / 180 days by first-purchase month, cells still filling hatched, plus first-year LTV per cohort.
+- **Product loyalty:** first-purchased products ranked by repeat rate with cohort size, expandable, against the all-buyers baseline.
+- **Kept at the bottom:** the VIP rule, the Segment Finder, the support rows. **Removed:** the base-today tiles, Shopify's RFM table, orders per customer (`CustomerActivityRows`).
+- **Migration `01_customer_insights.sql`** (functions only): **applied to production 2026-12-04**, baseline regenerated (identical to production), file in `archive/`.
+- **Checked:** the SQL on 7,247 real Qiriness orders copied read-only into PGlite (figures above in DECISIONS), a behaviour test on seeded rows (population, maturity, segments, quality, product loyalty), 7 unit tests for the module, the shop-scope test; `tsc` and `next lint` clean. `npm test`: 4,079 of 4,079. **Seen locally on live data** (dev server): heatmap's empty LTV column removed, still-filling cells now carry no number. **Not deployed.**
+
 ## Insights → Marketing & funnel, redesigned: platforms against Shopify, and the website funnel (2026-11-25)
 
 Two tabs over the same range and platform (`DECISIONS.md` § Insights → « Marketing & funnel, redesigned »; audit and metric map: `docs/marketing-funnel-redesign.md`).

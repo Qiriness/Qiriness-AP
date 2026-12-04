@@ -1,0 +1,185 @@
+/* The source chart: the kit's bar list, stacked in two parts. */
+
+.controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.rows,
+.qRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 9rem) 1fr minmax(5.5rem, auto);
+  align-items: center;
+  gap: var(--space-3);
+  padding: 3px var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius);
+  outline: none;
+}
+
+.rowActive,
+.row:focus-visible {
+  background: var(--surface-sunken);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--text-body);
+  color: var(--text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Segments with a 2px surface gap between them; square at the baseline, round at the end. */
+.track {
+  display: flex;
+  gap: 2px;
+  height: 0.875rem;
+  min-width: 0;
+}
+
+.seg {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+
+.seg:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* Unattributed: texture, not a ninth colour. */
+.hatch {
+  background: repeating-linear-gradient(45deg, var(--chart-1) 0 3px, var(--mist-050) 3px 6px);
+}
+
+.hatchAlt {
+  background: repeating-linear-gradient(135deg, var(--chart-3) 0 3px, var(--mist-050) 3px 6px);
+}
+
+.value {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.share {
+  min-width: 2.6em;
+  text-align: right;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--text-subtle);
+}
+
+.detail {
+  min-height: 1.4em;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* --- quality --- */
+
+.qHead,
+.qRow {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) 1fr 1fr;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.qHead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.n {
+  font-size: var(--text-caption);
+  color: var(--text-subtle);
+}
+
+.small {
+  opacity: 0.55;
+}
+
+.qCell {
+  display: grid;
+  grid-template-columns: 1fr minmax(3.8rem, auto);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.qTrack {
+  height: 0.625rem;
+  background: var(--mist-050);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.qFill {
+  display: block;
+  height: 100%;
+  background: var(--chart-line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.qValue {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+  text-align: right;
+}
+
+.qFill.hatch {
+  background: repeating-linear-gradient(45deg, var(--chart-line) 0 3px, var(--mist-050) 3px 6px);
+}

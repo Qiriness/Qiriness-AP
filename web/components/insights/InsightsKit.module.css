@@ -149,6 +149,12 @@
   color: var(--priority-high-ink);
 }
 
+.kpiSpark {
+  margin-left: auto;
+  align-self: center;
+  line-height: 0;
+}
+
 .kpiDelta {
   min-height: 1.5rem;
 }
