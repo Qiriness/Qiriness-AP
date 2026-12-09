@@ -17,7 +17,7 @@ Three sibling files carry the other halves, and this one deliberately does not d
 - **KPI row:** ad spend, website net sales, MER, new-customer MER, new customers, **nCAC** (was « Blended CAC »), **LTV:CAC (12 m)** (estimated), Shopify ROAS. Everything but Shopify ROAS / Shopify paid net / CPA now comes from `orders` + `ad_days` and renders before ShopifyQL answers; two ShopifyQL queries per window removed (the money ladder and new/returning).
 - **Trend** card: MER, new-customer MER, nCAC, net sales, spend, new customers over the range at its grain (day / week / month).
 - **LTV:CAC by acquisition month** card: chart with a 3:1 line, measured vs projected points, the benchmark LTV, and the table behind it.
-- **Migration `01_marketing_kpis.sql`** (one function, `insights_marketing_sales`): **pending** — not yet applied to production.
+- **Migration `01_marketing_kpis.sql`** (one function, `insights_marketing_sales`): **applied to production 2026-12-09**, baseline regenerated (identical to production), file in `archive/`.
 - **Checked:** the function body run read-only on production: 12 months identical to the comparison script (Shopify within +0.2% on net sales, −0.4% on new customers); cohort figures previewed read-only (benchmark €138.63, Nov 2025 38.8×); `db:check:baseline` (pending file applies); 5 new unit tests; `tsc` and `next lint` clean. **Not rendered yet, not deployed.**
 
 ## Insights → Customers, redesigned: overview, evolution, sources, segments, retention, product loyalty (2026-12-04)
