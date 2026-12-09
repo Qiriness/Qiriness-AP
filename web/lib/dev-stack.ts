@@ -116,5 +116,5 @@ export const SUBSCRIPTIONS: Subscription[] = [
   { node: "github", billing: "free", plan: null, monthly: null },
   { node: "shopify", billing: "shop", plan: null, monthly: null },
   { node: "m365", billing: "shop", plan: null, monthly: null },
-  { node: "klaviyo", billing: "shop", plan: null, monthly: null },
+  { node: "klaviyo", billing: "shop", plan: null, monthly: "€700" },
 ];
