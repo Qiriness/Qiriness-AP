@@ -15,7 +15,7 @@
 
 import { LTV_DAYS } from "../../../../scripts/lib/customer-insights.mjs";
 import { bucketKeys, bucketLabel, bucketTitle, fromKey, normaliseKey, step, toKey, truncate, wallClock } from "../../../../scripts/lib/insights-range.mjs";
-import { benchmarkLtv, cohortLtvCac, executiveFigures, ratioSeries } from "../../../../scripts/lib/marketing-metrics.mjs";
+import { benchmarkLtv, cohortLtvCac, executiveFigures, ratioFloor, ratioSeries } from "../../../../scripts/lib/marketing-metrics.mjs";
 import { SHOPIFY_PLATFORM } from "../../../../scripts/lib/marketplaces.mjs";
 import { RPC, SOCIAL_RPC, SOCIAL_T } from "../../../../scripts/lib/tables.mjs";
 import type { ExecutiveFigures, LtvCacCohort, MarketingKpiData, MarketingSeriesId } from "../../marketing-types";
@@ -142,6 +142,7 @@ export async function readMarketingKpis(ctx: InsightsContext, paidRead: Promise<
     // --- trend
     let series: MarketingKpiData["series"] = null;
     let seriesBlockedReason: string | null = null;
+    let floor = 0;
     const spendSeries = paid?.panel.series?.spend ?? null;
     if (range.grain === "hour") seriesBlockedReason = "insights.mkt.trend.hourly";
     else if (!paid) seriesBlockedReason = "insights.mkt.state.noAdsConnected";
@@ -154,12 +155,13 @@ export async function readMarketingKpis(ctx: InsightsContext, paidRead: Promise<
       const customers = line((s) => s.newCustomers);
       const like = (base: SeriesPoint[], values: { value: number | null; state: string }[]): SeriesPoint[] =>
         base.map((p, i) => ({ ...p, value: values[i].value, state: values[i].state as SeriesPoint["state"] }));
+      floor = ratioFloor(spendSeries);
       const all: Record<MarketingSeriesId, SeriesPoint[]> = {
         netSales: net,
         spend: spendSeries,
-        mer: like(net, ratioSeries(spendSeries, net, "per-spend")),
-        newCustomerMer: like(net, ratioSeries(spendSeries, newNet, "per-spend")),
-        ncac: like(net, ratioSeries(spendSeries, customers, "spend-per")),
+        mer: like(net, ratioSeries(spendSeries, net, "per-spend", floor)),
+        newCustomerMer: like(net, ratioSeries(spendSeries, newNet, "per-spend", floor)),
+        ncac: like(net, ratioSeries(spendSeries, customers, "spend-per", floor)),
         newCustomers: customers,
       };
       series = all;
@@ -175,6 +177,7 @@ export async function readMarketingKpis(ctx: InsightsContext, paidRead: Promise<
         },
         series,
         seriesBlockedReason,
+        ratioFloor: floor,
         benchmark,
         cohorts,
         cohortPoints,

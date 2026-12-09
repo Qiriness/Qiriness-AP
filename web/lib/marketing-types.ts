@@ -200,6 +200,8 @@ export interface MarketingKpiData {
   kpis: Compared<ExecutiveFigures>;
   series: Record<MarketingSeriesId, SeriesPoint[]> | null;
   seriesBlockedReason: string | null;
+  /** Spend under which a bucket draws no ratio (a fifth of the mean). */
+  ratioFloor: number;
   benchmark: { ltv: number; cohorts: number; customers: number } | null;
   cohorts: LtvCacCohort[];
   cohortPoints: SeriesPoint[];

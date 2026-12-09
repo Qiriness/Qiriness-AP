@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { benchmarkLtv, change, channelRows, cohortLtvCac, compareProvider, divide, executiveFigures, ratioSeries, trackingCoverage } from './marketing-metrics.mjs';
+import { benchmarkLtv, change, channelRows, cohortLtvCac, compareProvider, divide, executiveFigures, ratioFloor, ratioSeries, trackingCoverage } from './marketing-metrics.mjs';
 
 const base = {
   websiteNet: 30000,
@@ -175,4 +175,12 @@ test('tracking coverage counts the orders Shopify could not place', () => {
   const cov = trackingCoverage(new Map([['unknown', { orders: 189 }], ['email', { orders: 115 }], ['direct', { orders: 19 }]]));
   assert.equal(cov.unknownOrders, 189);
   assert.equal(Math.round(cov.knownShare), 41);
+});
+
+test('ratioFloor: a bucket with a sliver of spend draws no ratio', () => {
+  const spend = [{ value: 200, state: 'measured' }, { value: 7, state: 'measured' }, { value: 193, state: 'measured' }, { value: 0, state: 'measured' }];
+  const floor = ratioFloor(spend);
+  assert.equal(floor, 0.2 * 400 / 3);
+  const sales = spend.map(() => ({ value: 1500, state: 'measured' }));
+  assert.deepEqual(ratioSeries(spend, sales, 'per-spend', floor).map((p) => p.value), [7.5, null, 1500 / 193, null]);
 });

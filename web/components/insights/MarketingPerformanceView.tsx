@@ -154,7 +154,14 @@ function KpiBody({
 
       <Grid min={30} pin="marketing-trend" label={tr("insights.mkt.trend.title")}>
         <Card title={tr("insights.mkt.trend.title")} span={3} aside={<span>{tr("insights.mkt.trend.aside")}</span>}>
-          {data.series ? <MarketingTrend series={data.series} currency={data.currency} /> : <p className={t.muted}>{tr(data.seriesBlockedReason ?? "insights.mkt.state.unreadable")}</p>}
+          {data.series ? (
+            <>
+              <MarketingTrend series={data.series} currency={data.currency} />
+              {data.ratioFloor > 0 ? <p className={styles.note}>{tr("insights.mkt.trend.floor", { amount: getFormat().euros(data.ratioFloor) })}</p> : null}
+            </>
+          ) : (
+            <p className={t.muted}>{tr(data.seriesBlockedReason ?? "insights.mkt.state.unreadable")}</p>
+          )}
         </Card>
       </Grid>
 

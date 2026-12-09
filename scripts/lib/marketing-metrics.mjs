@@ -166,12 +166,21 @@ export function cohortLtvCac(cohorts, benchmark) {
  * @param {{value:number|null, state:string}[]} spend
  * @param {{value:number|null, state:string}[]} top numerator (sales) or denominator (new customers, for nCAC)
  * @param {'per-spend'|'spend-per'} shape  sales / spend, or spend / count
+ * @param {number} [minSpend] below this a bucket has no ratio: €7 of spend on a
+ *   €1.5k day read 207× (12 Nov 2026) and flattened every other day of the chart
  */
-export function ratioSeries(spend, top, shape) {
+/** A fifth of the mean spend of the buckets that had any: the floor under which a ratio is noise. */
+export function ratioFloor(spend, share = 0.2) {
+  const paid = spend.map((s) => s.value).filter((v) => v !== null && v > 0);
+  return paid.length ? (share * paid.reduce((t, v) => t + v, 0)) / paid.length : 0;
+}
+
+export function ratioSeries(spend, top, shape, minSpend = 0) {
   return spend.map((s, i) => {
     const t = top[i];
     const state = s.state === 'missing' || t?.state === 'missing' ? 'missing' : s.state === 'partial' || t?.state === 'partial' ? 'partial' : 'measured';
     if (state === 'missing' || s.value === null || t?.value === null || t?.value === undefined) return { state, value: null };
+    if (s.value < minSpend) return { state, value: null };
     if (shape === 'per-spend') return { state, value: s.value > 0 ? t.value / s.value : null };
     return { state, value: t.value > 0 ? s.value / t.value : null };
   });
