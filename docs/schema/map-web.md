@@ -354,8 +354,10 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |                             # loyalty, sources via ShopifyQL; + customer-
 |   |                             # activity: newsletter movement) · agent · overview · marketing ·
 |   |                             # inventory (stock at risk, now) · marketing
-|   |                             # (?tab= -> marketing-performance-service: ladder +
-|   |                             # attributed sales + traffic + ads (social-service
+|   |                             # (?tab= -> marketing-kpi-service: KPI row, trend,
+|   |                             # LTV:CAC cohorts from orders + ad sync; and
+|   |                             # marketing-performance-service: attributed
+|   |                             # sales + traffic + ads (social-service
 |   |                             # getMarketingPaid) + Klaviyo; or website-funnel-
 |   |                             # service: traffic cut, landing pages, opportunities)
 |   |                             # · promotions-service (Sales + monthly report) · analytics

@@ -54,11 +54,6 @@ export function attributedSalesQuery(range, model = DEFAULT_ATTRIBUTION) {
   return `FROM sales SHOW net_sales, total_sales, orders, new_customers GROUP BY sales_channel, ${CHANNEL_DIMENSIONS}, utm_campaign ${rangeClause(range)} WITH ${m}_ATTRIBUTION`;
 }
 
-/** Net sales and orders, new against returning customers, per sales channel. */
-export function newReturningQuery(range) {
-  return `FROM sales SHOW net_sales, orders GROUP BY sales_channel, new_or_returning_customer ${rangeClause(range)}`;
-}
-
 /**
  * A country is put in the query, so it is allowed only as letters, spaces,
  * dots, hyphens and the typographic apostrophe — never a straight quote.

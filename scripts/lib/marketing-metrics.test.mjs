@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { change, channelRows, compareProvider, divide, executiveFigures, trackingCoverage } from './marketing-metrics.mjs';
+import { benchmarkLtv, change, channelRows, cohortLtvCac, compareProvider, divide, executiveFigures, ratioSeries, trackingCoverage } from './marketing-metrics.mjs';
 
 const base = {
   websiteNet: 30000,
@@ -59,7 +59,60 @@ test('profitability and cohort figures are labelled, not invented', () => {
   const f = executiveFigures(base);
   assert.equal(f.contribution.state, 'not_configured');
   assert.equal(f.ltvCac.state, 'unavailable');
-  assert.equal(f.ltgpCac.value, null);
+  assert.equal(f.ltv12.state, 'unavailable');
+  assert.equal(f.ltgpCac.state, 'not_configured');
+});
+
+test('LTV:CAC on the KPI row: the benchmark LTV over this range nCAC, estimated', () => {
+  const f = executiveFigures({ ...base, ltv12: 96 });
+  assert.equal(f.ltv12.value, 96);
+  assert.equal(f.ltvCac.value, 8); // 96 / (3000 / 250)
+  assert.equal(f.ltvCac.state, 'estimated');
+  assert.equal(executiveFigures({ ...base, ltv12: 96, adSpend: null, adSpendReason: 'x' }).ltvCac.state, 'unavailable');
+  assert.equal(executiveFigures({ ...base, ltv12: 96, newCustomers: 0 }).ltvCac.state, 'insufficient');
+});
+
+test('benchmarkLtv: only cohorts that have all had their year, customer-weighted, the latest twelve', () => {
+  const cohorts = [
+    { customers: 100, ltvCustomers: 100, ltvRevenue: 10000 },
+    { customers: 300, ltvCustomers: 300, ltvRevenue: 24000 },
+    { customers: 50, ltvCustomers: 20, ltvRevenue: 9999 }, // still inside its year
+    { customers: 0, ltvCustomers: 0, ltvRevenue: 0 }
+  ];
+  assert.deepEqual(benchmarkLtv(cohorts), { ltv: 34000 / 400, cohorts: 2, customers: 400 });
+  assert.deepEqual(benchmarkLtv(cohorts, 1), { ltv: 80, cohorts: 1, customers: 300 });
+  assert.equal(benchmarkLtv([{ customers: 5, ltvCustomers: 1, ltvRevenue: 1 }]), null);
+});
+
+test('cohortLtvCac: measured when a year old, projected before, nothing without spend', () => {
+  const rows = cohortLtvCac(
+    [
+      { key: 'a', customers: 100, ltvCustomers: 100, ltvRevenue: 12000, spend: 4000 },
+      { key: 'b', customers: 50, ltvCustomers: 10, ltvRevenue: 900, spend: 1000 },
+      { key: 'c', customers: 40, ltvCustomers: 0, ltvRevenue: 0, spend: 0 },
+      { key: 'd', customers: 40, ltvCustomers: 0, ltvRevenue: 0, spend: null }
+    ],
+    100
+  );
+  assert.equal(rows[0].mature, true);
+  assert.equal(rows[0].ratio, 120 / 40);
+  assert.equal(rows[1].mature, false);
+  assert.equal(rows[1].ratio, 100 / 20);
+  assert.equal(rows[2].ratio, null);
+  assert.equal(rows[3].ratio, null);
+});
+
+test('ratioSeries: no spend is no ratio, a missing bucket stays missing', () => {
+  const spend = [{ value: 100, state: 'measured' }, { value: 0, state: 'measured' }, { value: null, state: 'missing' }, { value: 50, state: 'partial' }];
+  const sales = [{ value: 500, state: 'measured' }, { value: 80, state: 'measured' }, { value: 70, state: 'measured' }, { value: 100, state: 'partial' }];
+  assert.deepEqual(ratioSeries(spend, sales, 'per-spend'), [
+    { state: 'measured', value: 5 },
+    { state: 'measured', value: null },
+    { state: 'missing', value: null },
+    { state: 'partial', value: 2 }
+  ]);
+  const customers = [{ value: 4, state: 'measured' }, { value: 0, state: 'measured' }, { value: 1, state: 'measured' }, { value: 0, state: 'partial' }];
+  assert.deepEqual(ratioSeries(spend, customers, 'spend-per').map((p) => p.value), [25, null, null, null]);
 });
 
 test('change: absolute and per cent; from zero there is no percentage', () => {

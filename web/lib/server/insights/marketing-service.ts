@@ -23,7 +23,9 @@ import type { AttributionModel, KlaviyoSection, MarketingFunnelPanel, MarketingT
 import type { KlaviyoMessageRow } from "../../types";
 import { rangeArgs, type InsightsContext, type SearchParams } from "./context";
 import { getNewsletterActivity } from "./customer-activity-service";
+import { readMarketingKpis } from "./marketing-kpi-service";
 import { readMarketingPerformance } from "./marketing-performance-service";
+import { getMarketingPaid } from "./social-service";
 import { readWebsitePerformance } from "./website-funnel-service";
 import { callRpc, getSupabaseClient } from "./shared";
 
@@ -47,13 +49,20 @@ export async function getMarketingPanel(ctx: InsightsContext, params: MarketingP
   if (params.tab === "funnel") {
     return { tab: "funnel", performance: readWebsitePerformance(ctx, params.country) };
   }
+  // The ad sync is read once and shared by the KPI row and the attribution tables.
+  const paid = ctx.marketplaces.isMarketplace(ctx.platform) ? Promise.resolve(null) : getMarketingPaid(ctx);
+  // Swallowed here only to keep an unawaited rejection quiet; each reader awaits it and blocks its own card.
+  paid.catch(() => undefined);
+  const kpis = readMarketingKpis(ctx, paid);
   const [klaviyo, newsletter] = await Promise.all([getKlaviyoSection(ctx), getNewsletterActivity(ctx)]);
   const own = klaviyo.blockedReason || !klaviyo.summary ? null : { revenue: klaviyo.summary.revenue, conversions: klaviyo.conversions ?? 0 };
   return {
     tab: "marketing",
     model: params.model,
-    // Not awaited: the view streams it in while the database figures render.
-    performance: readMarketingPerformance(ctx, params.model, own, klaviyo.lastSyncAt, klaviyo.blockedReason),
+    // Not awaited: the view streams them in. The KPI row (orders + ads) lands
+    // first; the attribution tables wait on ShopifyQL.
+    kpis,
+    performance: readMarketingPerformance(ctx, params.model, own, klaviyo.lastSyncAt, klaviyo.blockedReason, paid),
     klaviyo,
     newsletter,
   };

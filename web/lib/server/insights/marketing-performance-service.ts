@@ -3,8 +3,7 @@
  * reporting and by Shopify's, and what the spend bought.
  *
  * SOURCES, and none is summed into another:
- *  - website net sales: Shopify's money ladder folded onto the own store (./analytics.ts)
- *  - attributed sales, new customers: ShopifyQL `sales` WITH <model>_ATTRIBUTION,
+ *  - attributed sales: ShopifyQL `sales` WITH <model>_ATTRIBUTION,
  *    own-store channels only, classified by scripts/lib/marketing-channels.mjs
  *  - sessions per channel: ShopifyQL `sessions`, humans only
  *  - ad spend and the providers' own conversions: the Meta / Google Ads sync
@@ -14,6 +13,12 @@
  * PROVIDER CLAIMS ARE NEVER ADDED TO SHOPIFY'S FIGURES, and never presented as
  * website revenue: Meta and Google can both claim one order.
  *
+ * The KPI row's website figures (net sales, new customers, MER, nCAC,
+ * LTV:CAC) are NOT read here: they come from our own orders, in
+ * ./marketing-kpi-service.ts, and render before any of this answers. This
+ * service supplies only the figures that need Shopify's attribution
+ * (Shopify ROAS, Shopify-credited paid sales, CPA) and the tables below.
+ *
  * Website only: on a marketplace platform every card is blocked with the
  * reason, since a marketplace buyer had no session and saw no ad of ours.
  *
@@ -22,7 +27,7 @@
 
 import { CHANNEL_GROUPS, PROVIDERS, salesByCampaign, salesByGroup, salesByProvider, sessionsByCampaign, sessionsByGroup, sessionsByProvider } from "../../../../scripts/lib/marketing-channels.mjs";
 import { channelRows, compareProvider, executiveFigures, trackingCoverage } from "../../../../scripts/lib/marketing-metrics.mjs";
-import { attributedSalesQuery, newReturningQuery, trafficQuery } from "../../../../scripts/lib/storefront-marketing.mjs";
+import { attributedSalesQuery, trafficQuery } from "../../../../scripts/lib/storefront-marketing.mjs";
 import { SHOPIFY_PLATFORM } from "../../../../scripts/lib/marketplaces.mjs";
 import { supabaseSelect } from "../../../../scripts/lib/supabase-rest-client.mjs";
 import { T } from "../../../../scripts/lib/tables.mjs";
@@ -38,11 +43,11 @@ import type {
 } from "../../marketing-types";
 import type { PaidCampaign, PaidKind, PaidTotals } from "../../social-types";
 import type { LivePart } from "../../types";
-import { BLOCKED_MARKETPLACE, liveSales } from "./analytics";
+import { BLOCKED_MARKETPLACE } from "./analytics";
 import type { InsightsContext } from "./context";
 import { getSupabaseClient } from "./shared";
 import { PRIORITY, shopifyql, type Row } from "./shopifyql";
-import { getMarketingPaid } from "./social-service";
+import type { getMarketingPaid } from "./social-service";
 
 type Window = { from: string; to: string };
 type Counts = { netSales: number; totalSales: number; orders: number; newCustomers: number };
@@ -54,7 +59,7 @@ const PROVIDER_OF_KIND: Record<string, string> = { google_ads: "google", meta_ad
  * The shop's currency, from its latest order: ShopifyQL money is in it, and
  * ad spend in another currency cannot be divided into it.
  */
-async function shopCurrency(shopId: string): Promise<string | null> {
+export async function shopCurrency(shopId: string): Promise<string | null> {
   try {
     const rows = (await supabaseSelect(getSupabaseClient(), T.ORDERS, { shop_id: shopId }, "currency_code", {
       order: "shopify_created_at.desc",
@@ -78,24 +83,49 @@ function paidOf(totals: PaidTotals[] | undefined, currency: string | null) {
   return { spend: t.spend, conversions: t.conversions, conversionValue: t.conversionValue, impressions: t.impressions, clicks: t.clicks, currency: t.currency };
 }
 
+export type PaidRead = Awaited<ReturnType<typeof getMarketingPaid>>;
+
+/**
+ * The paid providers' spend over one window, in ONE currency, with the reason
+ * when there is none. An earlier window the ad sync never reached has no
+ * spend to compare: its website figures still are, and its spend-based ones
+ * say why they are not.
+ */
+export function adSpendOf(paid: PaidRead, which: "current" | "previous", currency: string | null) {
+  const kinds = paid?.panel.kinds ?? [];
+  const per = kinds.map((kind) => ({ kind, totals: paidOf(paid!.panel.byKind.find((b) => b.kind === kind)?.totals[which] ?? undefined, currency) }));
+  if (!kinds.length) return { spend: null, reason: "insights.mkt.state.noAdsConnected", providerRevenue: null, per, kinds };
+  if (which === "previous" && !paid!.panel.totals.previous) return { spend: null, reason: "insights.mkt.state.previousNotSynced", providerRevenue: null, per: [], kinds };
+  if (per.some((p) => p.totals === null)) return { spend: null, reason: "insights.mkt.state.mixedCurrency", providerRevenue: null, per, kinds };
+  return {
+    spend: per.reduce((t, p) => t + p.totals!.spend, 0),
+    reason: null,
+    providerRevenue: per.reduce((t, p) => t + p.totals!.conversionValue, 0),
+    per,
+    kinds,
+  };
+}
+
 interface WindowRead {
   attributed: Row[];
-  newReturning: Row[];
   traffic: Row[];
-  websiteNet: number | null;
 }
 
 async function readWindow(ctx: InsightsContext, window: Window, model: AttributionModel, priority: number): Promise<WindowRead> {
   const range = { ...ctx.range, ...window };
   const own = isOwnStore(ctx);
-  const [attributed, newReturning, traffic] = await Promise.all([
+  const [attributed, traffic] = await Promise.all([
     shopifyql(ctx.shopDomain, attributedSalesQuery(range, model), priority),
-    shopifyql(ctx.shopDomain, newReturningQuery(range), priority),
     shopifyql(ctx.shopDomain, trafficQuery(range), priority),
   ]);
-  return { attributed: attributed.filter(own), newReturning: newReturning.filter(own), traffic, websiteNet: null };
+  return { attributed: attributed.filter(own), traffic };
 }
 
+/**
+ * The attributed figures only (Shopify ROAS, Shopify-credited paid sales,
+ * CPA). The website figures are left null here: the KPI row reads them from
+ * ./marketing-kpi-service.ts.
+ */
 function figuresFor(
   read: WindowRead,
   paid: { spend: number | null; reason: string | null; providerRevenue: number | null; kinds: PaidKind[] }
@@ -103,21 +133,17 @@ function figuresFor(
   const byProvider = salesByProvider(read.attributed) as Map<string, Counts>;
   const paidProviders = PROVIDERS.filter((p) => p.paid && paid.kinds.includes(p.kind as PaidKind));
   const sum = (field: keyof Counts) => paidProviders.reduce((t, p) => t + (byProvider.get(p.id)?.[field] ?? 0), 0);
-  const newCustomers = read.attributed.reduce((t, r) => t + metricOf(r, "new_customers"), 0);
-  const nr = (label: string) =>
-    read.newReturning.filter((r) => String(r.new_or_returning_customer ?? "").toLowerCase() === label).reduce((t, r) => t + metricOf(r, "net_sales"), 0);
   return executiveFigures({
-    websiteNet: read.websiteNet,
+    websiteNet: null,
     adSpend: paid.spend,
     adSpendReason: paid.reason,
-    // No source of non-ad marketing costs is configured yet (see the profitability plan).
     otherMarketingCosts: null,
     providerRevenue: paid.providerRevenue,
     shopifyPaidNet: sum("netSales"),
     shopifyPaidOrders: sum("orders"),
-    newCustomers,
-    newCustomerNet: nr("new"),
-    returningNet: nr("returning"),
+    newCustomers: null,
+    newCustomerNet: null,
+    returningNet: null,
   }) as ExecutiveFigures;
 }
 
@@ -206,41 +232,22 @@ export async function readMarketingPerformance(
   model: AttributionModel,
   klaviyo: { revenue: number; conversions: number } | null,
   klaviyoLastSync: string | null,
-  klaviyoReason: string | null
+  klaviyoReason: string | null,
+  paidRead: Promise<PaidRead>
 ): Promise<LivePart<MarketingPerformanceData | null>> {
   if (ctx.marketplaces.isMarketplace(ctx.platform)) return { blockedReason: BLOCKED_MARKETPLACE, value: null };
   try {
     const compare = ctx.range.preset !== "all";
-    const [sales, currency, paid, current, previous] = await Promise.all([
-      liveSales(ctx),
+    const [currency, paid, current, previous] = await Promise.all([
       shopCurrency(ctx.shopId),
-      getMarketingPaid(ctx),
+      paidRead,
       readWindow(ctx, ctx.range, model, PRIORITY.headline),
       compare ? readWindow(ctx, ctx.range.previous, model, PRIORITY.detail) : Promise.resolve(null),
     ]);
-    current.websiteNet = sales.value.storefront.current?.netSales ?? null;
-    if (previous) previous.websiteNet = sales.value.storefront.previous?.netSales ?? null;
 
     const kinds = paid?.panel.kinds ?? [];
-    const spendFor = (which: "current" | "previous") => {
-      const per = kinds.map((kind) => ({ kind, totals: paidOf(paid!.panel.byKind.find((b) => b.kind === kind)?.totals[which] ?? undefined, currency) }));
-      if (!kinds.length) return { spend: null, reason: "insights.mkt.state.noAdsConnected", providerRevenue: null, per };
-      if (per.some((p) => p.totals === null)) return { spend: null, reason: "insights.mkt.state.mixedCurrency", providerRevenue: null, per };
-      return {
-        spend: per.reduce((t, p) => t + p.totals!.spend, 0),
-        reason: null,
-        providerRevenue: per.reduce((t, p) => t + p.totals!.conversionValue, 0),
-        per,
-      };
-    };
-    const now = spendFor("current");
-    // An earlier period the ad sync never reached has no spend to compare: its
-    // website figures still are, and its spend-based ones say why they are not.
-    const before = previous
-      ? kinds.length && !paid!.panel.totals.previous
-        ? { spend: null, reason: "insights.mkt.state.previousNotSynced", providerRevenue: null, per: [] }
-        : spendFor("previous")
-      : null;
+    const now = adSpendOf(paid, "current", currency);
+    const before = previous ? adSpendOf(paid, "previous", currency) : null;
 
     const kpis = {
       current: figuresFor(current, { ...now, kinds }),

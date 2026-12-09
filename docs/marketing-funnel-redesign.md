@@ -25,10 +25,11 @@ Status: **Live** = built and reading real data · **Partial** = built with a sta
 | Requested | Status | Source / reason |
 | --- | --- | --- |
 | Ad spend, website net sales, provider revenue, Shopify paid revenue | Live | ads sync; ShopifyQL ladder (own store); ShopifyQL attributed sales |
-| Provider ROAS, Shopify ROAS, MER, new-customer MER (blended), new customers, blended CAC, CPA, new / returning revenue, revenue after ad spend | Live | `marketing-metrics.mjs` |
+| Provider ROAS, Shopify ROAS, MER, new-customer MER (blended), new customers, nCAC (blended), CPA, new / returning revenue, revenue after ad spend | Live | `marketing-metrics.mjs`; since 2026-12-09 the website figures come from our orders (`insights_marketing_sales`), not ShopifyQL |
 | Total measurable marketing costs, eMER | Estimate | equals ad spend until non-ad costs are configured; eMER shown « not configured » |
 | Estimated contribution, break-even ROAS | Estimate | needs margin / cost assumptions (§ 3.3) |
-| LTV:CAC, LTGP:CAC, cohorts, payback | Build | orders hold the history; first-order channel needs `customerJourneySummary` synced (§ 3.5) |
+| 12-month LTV, LTV:CAC (blended, per acquisition month) | Live | 2026-12-09: Customers panel cohorts + ad sync; KPI tile estimated, chart measured once a cohort is a year old |
+| LTV:CAC by acquisition channel, LTGP:CAC, payback | Build | channel needs `customerJourneySummary` synced (§ 3.5); LTGP needs margins (§ 3.3) |
 | YoY comparison on the KPIs | Build | the period picker's comparison is used; a YoY toggle is not built |
 | Provider vs Shopify per provider: revenue, orders, ROAS, CPA, difference | Live | Google Ads, Meta Ads, Klaviyo; registry in `marketing-channels.mjs` |
 | New customers / CAC per provider | Partial | Shopify side live; providers do not report new customers in our sync |
@@ -36,7 +37,7 @@ Status: **Live** = built and reading real data · **Partial** = built with a sta
 | Paid / organic separation | Live | `classifyTraffic` (rules in the file header) |
 | Attribution model switch | Live | `?attr=lndc|last|first|linear` |
 | Attribution window, view-through, date basis, model, coverage, last sync | Partial | stated as text and per-provider sync age; the windows actually configured in each ad account are not read |
-| Time series (metric / channel selection, granularity, annotations) | Build | ad_days are daily; ShopifyQL attributed sales take `TIMESERIES`. Annotations need a table (§ 3.4) |
+| Time series (metric / channel selection, granularity, annotations) | Partial | 2026-12-09: MER, new-customer MER, nCAC, net sales, spend, new customers at the range grain. Channel selection and annotations not built (§ 3.4). Was: | ad_days are daily; ShopifyQL attributed sales take `TIMESERIES`. Annotations need a table (§ 3.4) |
 | Google: brand vs non-brand | Estimate | needs a campaign classification (config); Search / PMax / Shopping split is live from the channel type |
 | Meta: prospecting vs retargeting | Estimate | same; Facebook vs Instagram placements are on the Social panel |
 | Meta frequency | API | reach is not stored per campaign |

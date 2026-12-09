@@ -5,7 +5,7 @@
  * website-opportunities}.mjs; these types are what crosses into the views.
  */
 
-import type { Compared, KlaviyoPerformance, LivePart, NewsletterActivity } from "./types";
+import type { Compared, KlaviyoPerformance, LivePart, NewsletterActivity, SeriesPoint } from "./types";
 import type { PaidKind } from "./social-types";
 
 export type MarketingTab = "marketing" | "funnel";
@@ -54,6 +54,7 @@ export type ExecutiveKey =
   | "returningNet"
   | "revenueAfterAds"
   | "contribution"
+  | "ltv12"
   | "ltvCac"
   | "ltgpCac";
 
@@ -173,9 +174,43 @@ export interface KlaviyoSection extends KlaviyoPerformance {
   conversions: number | null;
 }
 
+/** The trend chart's metrics, one series each over the range's buckets. */
+export type MarketingSeriesId = "netSales" | "spend" | "mer" | "newCustomerMer" | "ncac" | "newCustomers";
+
+/** One acquisition month of the LTV:CAC chart (see cohortLtvCac in marketing-metrics.mjs). */
+export interface LtvCacCohort {
+  key: string;
+  customers: number;
+  spend: number | null;
+  ncac: number | null;
+  /** Its own 12-month LTV, once every customer of it has had the year. */
+  ltv: number | null;
+  mature: boolean;
+  /** Measured when mature, projected with the benchmark LTV before. */
+  ratio: number | null;
+}
+
+/**
+ * The KPI row's website figures, the trend chart and the LTV:CAC cohorts:
+ * our own orders (webhook-fed) and the ad sync, no ShopifyQL, so they render
+ * before the attribution tables. ./server/insights/marketing-kpi-service.ts
+ */
+export interface MarketingKpiData {
+  currency: string | null;
+  kpis: Compared<ExecutiveFigures>;
+  series: Record<MarketingSeriesId, SeriesPoint[]> | null;
+  seriesBlockedReason: string | null;
+  benchmark: { ltv: number; cohorts: number; customers: number } | null;
+  cohorts: LtvCacCohort[];
+  cohortPoints: SeriesPoint[];
+  cohortsBlockedReason: string | null;
+}
+
 export interface MarketingPerformancePanel {
   tab: "marketing";
   model: AttributionModel;
+  /** Orders + ad sync: fast, streamed first. */
+  kpis: Promise<LivePart<MarketingKpiData | null>>;
   /** ShopifyQL + ads: streamed. */
   performance: Promise<LivePart<MarketingPerformanceData | null>>;
   klaviyo: KlaviyoSection;

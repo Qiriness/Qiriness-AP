@@ -42,6 +42,14 @@ as its own item: `llm_usage` (item 14), `categorisation_review` (item 15), and
 
 Closed items (a struck-through heading) are archived verbatim in `docs/archive/VALIDATION_LOG-closed.md`; move an item there when its check has been run.
 
+## 70. Marketing KPI row from our orders, trend, LTV:CAC: measured in scripts, not rendered — 2026-12-09
+
+After the migration and a deploy, on Qiriness:
+- **Last 30 days:** website net sales within ~1% of Shopify admin → Analytics → net sales (own store) for the same days; new customers within a few of Shopify's. The KPI row appears before the provider cards.
+- **Each tab** (7 days, 30 days, 6 months, 12 months): the trend draws days / days / weeks / months; 24 hours says « pick 7 days or more ». A day with no spend draws a gap in MER, not a spike.
+- **LTV:CAC card:** starts at November 2025 (October left out, ad sync began on the 21st); November 2025 is solid, later months hollow; the table matches the chart.
+- **Wording:** read the new tooltips in French and English.
+
 ## 69. Marketing & funnel redesign: computed on live data in a script, never rendered — 2026-11-25
 
 Deploy, then on Qiriness, Last 30 days:

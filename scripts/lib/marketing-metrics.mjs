@@ -18,7 +18,15 @@
  *   eMER               website net sales / all measurable marketing costs
  *   New-customer MER   first-order net sales of new customers / ad spend (BLENDED:
  *                      the spend is not split between acquisition and retargeting)
- *   Blended CAC        ad spend / new website customers
+ *   nCAC               ad spend / new website customers (BLENDED: all spend,
+ *                      retargeting included, over first-time buyers only)
+ *   12m LTV            net revenue in the 365 days from a customer's first order
+ *                      (first order included), over the most recent cohorts
+ *                      that have all had that year (`benchmarkLtv`)
+ *   LTV:CAC (12m)      12m LTV / nCAC. ESTIMATED on the KPI row: this range's
+ *                      customers have not had their year yet, so it pairs the
+ *                      benchmark LTV with this range's nCAC. Per cohort month
+ *                      (`cohortLtvCac`) it is measured once the cohort is a year old
  *   CPA                ad spend / orders Shopify credits to the paid providers
  *   Revenue after ads  website net sales - ad spend (NOT profit)
  *
@@ -30,6 +38,7 @@
 
 export const measured = (value) => ({ value, state: 'measured', reason: null });
 export const missing = (state, reason) => ({ value: null, state, reason });
+export const estimated = (value, reason = null) => ({ value, state: 'estimated', reason });
 
 /** a / b, or an `insufficient` figure when b is 0 or either side is missing. */
 export function divide(a, b, reason = 'insights.mkt.state.noDenominator') {
@@ -58,6 +67,7 @@ export function change(current, previous) {
  * @param {number|null} input.newCustomers    new website customers in the range
  * @param {number|null} input.newCustomerNet  net sales of new customers' orders
  * @param {number|null} input.returningNet    net sales of returning customers' orders
+ * @param {number|null} [input.ltv12]         the benchmark 12-month LTV (`benchmarkLtv`); null = no cohort has had its year
  */
 export function executiveFigures(input) {
   const spend = input.adSpend;
@@ -92,9 +102,79 @@ export function executiveFigures(input) {
     returningNet: value(input.returningNet, 'insights.mkt.state.noLadder'),
     revenueAfterAds: spend === null || input.websiteNet === null ? noSpend('insights.mkt.state.noSpend') : measured(input.websiteNet - spend),
     contribution: missing('not_configured', 'insights.mkt.state.noMargins'),
-    ltvCac: missing('unavailable', 'insights.mkt.state.noCohorts'),
-    ltgpCac: missing('unavailable', 'insights.mkt.state.noCohorts')
+    ltv12: value(input.ltv12, 'insights.mkt.state.noCohorts'),
+    ltvCac: ltvCacOf(input.ltv12, spend === null ? noSpend('insights.mkt.state.noSpend') : divide(spend, input.newCustomers, 'insights.mkt.state.noNewCustomers')),
+    ltgpCac: missing('not_configured', 'insights.mkt.state.noMargins')
   };
+}
+
+/** Benchmark LTV over this range's nCAC: estimated, since this range's customers have not had their year. */
+function ltvCacOf(ltv12, cac) {
+  if (ltv12 === null || ltv12 === undefined) return missing('unavailable', 'insights.mkt.state.noCohorts');
+  if (cac.value === null) return cac;
+  if (!(cac.value > 0)) return missing('insufficient', 'insights.mkt.state.noSpendInRange');
+  return estimated(ltv12 / cac.value, 'insights.mkt.state.ltvEstimated');
+}
+
+/**
+ * The 12-month LTV a new customer is worth today: revenue over customers of
+ * the latest `months` cohorts that have ALL had their year (a cohort with one
+ * customer still inside the year is skipped whole, as the Customers panel
+ * does). Customer-weighted, so a Black Friday cohort counts for its size.
+ *
+ * @param {{customers:number, ltvCustomers:number, ltvRevenue:number}[]} cohorts oldest first
+ * @returns {{ ltv: number, cohorts: number, customers: number } | null}
+ */
+export function benchmarkLtv(cohorts, months = 12) {
+  const mature = cohorts.filter((c) => c.customers > 0 && c.ltvCustomers >= c.customers).slice(-months);
+  const customers = mature.reduce((t, c) => t + c.ltvCustomers, 0);
+  if (!(customers > 0)) return null;
+  return { ltv: mature.reduce((t, c) => t + c.ltvRevenue, 0) / customers, cohorts: mature.length, customers };
+}
+
+/**
+ * LTV:CAC per acquisition month. A cohort a year old is MEASURED (its own
+ * LTV over its own nCAC); a younger one is PROJECTED (the benchmark LTV over
+ * its nCAC) and says so. A month with no spend has no CAC, so no ratio.
+ *
+ * @param {{key:string, customers:number, ltvCustomers:number, ltvRevenue:number, spend:number|null}[]} cohorts
+ * @param {number|null} benchmark
+ */
+export function cohortLtvCac(cohorts, benchmark) {
+  return cohorts.map((c) => {
+    const mature = c.customers > 0 && c.ltvCustomers >= c.customers;
+    const ncac = c.spend !== null && c.spend > 0 && c.customers > 0 ? c.spend / c.customers : null;
+    const ltv = mature ? c.ltvRevenue / c.ltvCustomers : null;
+    const basis = mature ? ltv : benchmark;
+    return {
+      key: c.key,
+      customers: c.customers,
+      spend: c.spend,
+      ncac,
+      ltv,
+      mature,
+      ratio: ncac !== null && basis !== null ? basis / ncac : null
+    };
+  });
+}
+
+/**
+ * The ratio series of the trend chart, bucket by bucket: spend and sales are
+ * already aligned on the range's keys. A bucket with no spend has no ratio
+ * (never infinity), and a bucket the ad sync never reached stays missing.
+ *
+ * @param {{value:number|null, state:string}[]} spend
+ * @param {{value:number|null, state:string}[]} top numerator (sales) or denominator (new customers, for nCAC)
+ * @param {'per-spend'|'spend-per'} shape  sales / spend, or spend / count
+ */
+export function ratioSeries(spend, top, shape) {
+  return spend.map((s, i) => {
+    const t = top[i];
+    const state = s.state === 'missing' || t?.state === 'missing' ? 'missing' : s.state === 'partial' || t?.state === 'partial' ? 'partial' : 'measured';
+    if (state === 'missing' || s.value === null || t?.value === null || t?.value === undefined) return { state, value: null };
+    if (shape === 'per-spend') return { state, value: s.value > 0 ? t.value / s.value : null };
+    return { state, value: t.value > 0 ? s.value / t.value : null };
+  });
 }
 
 /**

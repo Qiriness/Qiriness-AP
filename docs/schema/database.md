@@ -119,7 +119,7 @@ figure is now read over a date range: `insights_orders_summary` / `_series` /
 `_by_channel`, `insights_customer_mix`, `insights_fulfilment_buckets` /
 `_carriers`, `insights_product_sales`, `insights_country_product_sales`,
 `insights_orders_by_country`, `insights_product_pairs`, `insights_orders_per_customer`,
-`insights_marketing_summary` / `_series`, `insights_capture_series`,
+`insights_marketing_summary` / `_series`, `insights_marketing_sales` (Marketing's KPI row and trend: Shopify-style net sales, orders, new customers and their first-order net per bucket, migration 01_marketing_kpis), `insights_capture_series`,
 `insights_support_summary` / `_series` / `_categories`, `insights_agent_funnel` /
 `_verdicts` / `_blockers`, `insights_llm_usage` / `_series` / `_ticket_stats`, and
 `insights_freshness` (when each source last moved), and — for Overview, Marketing

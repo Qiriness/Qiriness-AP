@@ -296,6 +296,8 @@ export const RPC = {
   // The Customers panel (01_customer_insights.sql): one population, cohorts that wait.
   INSIGHTS_CUSTOMER_SPLIT: 'insights_customer_split',
   INSIGHTS_CUSTOMER_COHORTS: 'insights_customer_cohorts',
+  // Marketing & funnel's KPI row and trend, from our own orders (01_marketing_kpis.sql).
+  INSIGHTS_MARKETING_SALES: 'insights_marketing_sales',
   INSIGHTS_CUSTOMER_ACQUISITION_QUALITY: 'insights_customer_acquisition_quality',
   INSIGHTS_CUSTOMER_SEGMENTS: 'insights_customer_segments',
   INSIGHTS_FIRST_PRODUCT_REPEAT: 'insights_first_product_repeat',

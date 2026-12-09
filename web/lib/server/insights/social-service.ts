@@ -493,7 +493,7 @@ async function readCampaigns(
  * From the first stored day to now: before it is not measured, so a bucket or
  * a comparison there is missing rather than zero.
  */
-async function coverageOf(table: string, shopId: string): Promise<Coverage> {
+export async function coverageOf(table: string, shopId: string): Promise<Coverage> {
   const rows = (await supabaseSelect(getSupabaseClient(), table, { shop_id: shopId }, "day", { order: "day.asc", limit: 1 })) as { day: string }[];
   const now = new Date().toISOString();
   // Nothing stored yet (connected, first sync still queued): everything is
