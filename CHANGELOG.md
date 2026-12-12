@@ -10,6 +10,14 @@ Three sibling files carry the other halves, and this one deliberately does not d
 
 ---
 
+## Storefront advisor: routine sheet names its code, computer view trimmed (2026-12-12)
+
+`docs/decisions/storefront-advisor.md` § The routine discount.
+
+- **Banner:** « CODE : MAROUTINE20 » and « −20 % appliqué automatiquement au panier dès 2 soins quand vous ajoutez vos produits. », code / percentage / minimum from the routine view; all six languages. The model still never names the code.
+- **Removed on the computer:** the hint, « compté qu'une fois », « Au réveil » / « Avant le coucher », « Vos soins suffisent déjà… », « Votre sélection », « Pour aller plus loin », « Votre avantage routine ». The phone's flow is unchanged apart from the banner.
+- **Checked:** advisor tests (28/28), `node --check`, a local render of a stored routine on desktop. **Not deployed** to the theme extension yet.
+
 ## Insights → Marketing & funnel: KPI row from our orders, trend chart, LTV:CAC (2026-12-09)
 
 `DECISIONS.md` § Insights → « Marketing's KPI row reads our orders, not ShopifyQL ».

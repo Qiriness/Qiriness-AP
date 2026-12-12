@@ -791,8 +791,8 @@
       });
       var node = el('section', { className: 'sa-time' }, [
         el('header', { className: 'sa-time__head' }, [
-          el('span', { className: 'sa-time__name' }, [icon(night ? ICONS.moon : ICONS.sun), el('strong', { text: partName(m.part) })]),
-          el('small', { text: night ? rs.evening_eyebrow : rs.morning_eyebrow })
+          // « Au réveil » / « Avant le coucher » removed here (owner, 2026-12-12); the phone's flow keeps them.
+          el('span', { className: 'sa-time__name' }, [icon(night ? ICONS.moon : ICONS.sun), el('strong', { text: partName(m.part) })])
         ]),
         el('div', { className: 'sa-time__steps' }, m.steps.map(function (s, i) { return Step(m, s, i); })),
         note,
@@ -804,7 +804,9 @@
         if (note) {
           var elsewhere = routineSelection(view, { removed: choice.removed, added: {} }).map(function (x) { return x.product_id; });
           var missing = m.steps.filter(function (s) { return buyable(m, s) && !removed(m, s) && elsewhere.indexOf(s.product_id) === -1; }).length;
-          note.textContent = missing ? fill(rs.complete_note, { count: missing }) : rs.complete_none;
+          // Nothing missing: no « Vos soins suffisent déjà… » on the computer (owner, 2026-12-12).
+          note.textContent = missing ? fill(rs.complete_note, { count: missing }) : '';
+          note.hidden = !missing;
         }
         if (toggle) toggle.textContent = choice.added[m.part] ? (rs.remove || 'Retirer') : (rs.complete || 'Compléter ma routine');
       });
@@ -923,9 +925,9 @@
     var banner = offered
       ? el('div', { className: 'sa-routine__banner' }, [
         el('div', {}, [
-          el('p', { className: 'sa-routine__banner-eyebrow', text: rs.banner_eyebrow }),
-          el('p', { className: 'sa-routine__banner-title', text: fill(rs.banner_title, { percent: String(discount.percentage).replace('.', decimal) }) }),
-          el('p', { className: 'sa-routine__banner-text', text: fill(rs.banner_text, { min: discount.min_products }) })
+          // The banner names the routine code (owner, 2026-12-12); the model still never does.
+          el('p', { className: 'sa-routine__banner-title', text: fill(rs.banner_title, { code: discount.code }) }),
+          el('p', { className: 'sa-routine__banner-text', text: fill(rs.banner_text, { percent: String(discount.percentage).replace('.', decimal), min: discount.min_products }) })
         ]),
         bannerButton
       ])
@@ -936,10 +938,8 @@
       el('div', { className: 'sa-ritual__top' }, [
         el('div', {}, [
           el('p', { className: 'sa-routine__label', text: rs.glance }),
-          el('h3', { className: 'sa-ritual__title', text: rs.ritual_title }),
-          // The hint sits under « Votre rituel quotidien » (owner, 2026-11-08), no longer under a headline.
-          rs.hint ? el('p', { className: 'sa-ritual__sub sa-ritual__hint', text: rs.hint }) : null,
-          el('p', { className: 'sa-ritual__sub', text: rs.ritual_sub })
+          // No hint and no « compté qu'une fois » line under the title (owner, 2026-12-12).
+          el('h3', { className: 'sa-ritual__title', text: rs.ritual_title })
         ]),
         count
       ]),
@@ -955,18 +955,14 @@
     var extras = products.filter(function (p) { return !essential(p); });
     var picks = el('section', { className: 'sa-picks' }, [
       el('div', { className: 'sa-picks__intro' }, [
-        el('div', {}, [
-          el('p', { className: 'sa-routine__label', text: rs.selection }),
-          el('h3', { className: 'sa-picks__title', text: rs.essentials })
-        ]),
+        // No « Votre sélection » above the title (owner, 2026-12-12).
+        el('div', {}, [el('h3', { className: 'sa-picks__title', text: rs.essentials })]),
         pill
       ]),
       el('div', { className: 'sa-picks__list' }, essentials.map(function (p) { return Pick(p, false); })),
       extras.length ? el('div', { className: 'sa-picks__more' }, [
-        el('div', {}, [
-          el('p', { className: 'sa-routine__label', text: rs.more_eyebrow }),
-          el('h4', { className: 'sa-picks__subtitle', text: rs.more_title })
-        ]),
+        // No « Pour aller plus loin » above the title (owner, 2026-12-12).
+        el('div', {}, [el('h4', { className: 'sa-picks__subtitle', text: rs.more_title })]),
         el('span', { className: 'sa-picks__optional', text: rs.optional })
       ]) : null,
       extras.length ? el('div', { className: 'sa-picks__grid' }, extras.map(function (p) { return Pick(p, true); })) : null
