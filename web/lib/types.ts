@@ -1575,7 +1575,7 @@ export interface SeriesPoint {
 export type FreshnessTone = "ok" | "info" | "warn" | "error";
 
 export interface FreshnessItem {
-  id: "orders" | "mail" | "sync" | "topics";
+  id: "orders" | "mail" | "sync" | "agents" | "topics";
   label: string;
   text: string;
   tone: FreshnessTone;

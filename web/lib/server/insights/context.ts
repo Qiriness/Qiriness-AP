@@ -8,7 +8,7 @@
  * Server-only.
  */
 
-import { RPC } from "../../../../scripts/lib/tables.mjs";
+import { RPC, T } from "../../../../scripts/lib/tables.mjs";
 import { loadConfig } from "../../../../scripts/lib/sync-config.mjs";
 import {
   isValidTimeZone,
@@ -19,15 +19,48 @@ import { getMarketplaces, type Marketplaces } from "../marketplaces";
 import { describeFreshness } from "../../../../scripts/lib/insights-freshness.mjs";
 import type { Freshness, FreshnessItem, InsightsRange, PlatformId } from "../../types";
 import { unstable_cache } from "next/cache";
-import { supabaseRpc } from "../../../../scripts/lib/supabase-rest-client.mjs";
+import { supabaseRpc, supabaseSelect } from "../../../../scripts/lib/supabase-rest-client.mjs";
 import { CACHE_TAGS } from "../cache-tags";
 import { dashboardShops, shopForSlug } from "../../../../scripts/lib/dashboard-shops.mjs";
 import { getShopByDomain } from "../shop";
 import { getSupabaseClient, INSIGHTS_TTL_SECONDS } from "./shared";
 
-async function freshnessRowLive(shopId: string): Promise<Record<string, string | null> | null> {
-  const rows = await supabaseRpc(getSupabaseClient(), RPC.INSIGHTS_FRESHNESS, { p_shop: shopId });
-  return Array.isArray(rows) ? (rows[0] ?? null) : null;
+async function freshnessRowLive(shopId: string): Promise<Record<string, any> | null> {
+  const [rows, agents] = await Promise.all([
+    supabaseRpc(getSupabaseClient(), RPC.INSIGHTS_FRESHNESS, { p_shop: shopId }),
+    agentCalls(shopId),
+  ]);
+  const row = Array.isArray(rows) ? (rows[0] ?? null) : null;
+  return row ? { ...row, ...agents } : null;
+}
+
+/**
+ * The agents' latest model calls, for the « Agents » light (`describeAgents`).
+ * Its own read rather than a column of `insights_freshness`: the function's
+ * `last_llm_call_at` counts failed calls too, which is exactly what an outage
+ * produces. Two small reads on `(shop_id, occurred_at)`; the second only when
+ * none of the latest calls succeeded. Best-effort: no light rather than no strip.
+ */
+async function agentCalls(shopId: string): Promise<{ agent_calls: unknown[]; agent_last_success_at: string | null }> {
+  try {
+    const client = getSupabaseClient();
+    const calls = (await supabaseSelect(client, T.LLM_USAGE, { shop_id: shopId }, "occurred_at,succeeded", {
+      order: "occurred_at.desc",
+      limit: 20,
+    })) as Array<{ occurred_at: string; succeeded: boolean }>;
+    let lastSuccess = calls.find((c) => c.succeeded !== false)?.occurred_at ?? null;
+    if (!lastSuccess && calls.length > 0) {
+      const [hit] = (await supabaseSelect(client, T.LLM_USAGE, { shop_id: shopId, succeeded: true }, "occurred_at", {
+        order: "occurred_at.desc",
+        limit: 1,
+      })) as Array<{ occurred_at: string }>;
+      lastSuccess = hit?.occurred_at ?? null;
+    }
+    return { agent_calls: calls, agent_last_success_at: lastSuccess };
+  } catch (error) {
+    console.warn("agent calls unreadable", (error as Error).message);
+    return { agent_calls: [], agent_last_success_at: null };
+  }
 }
 
 /**
@@ -49,7 +82,7 @@ const cachedFreshness = unstable_cache(
  * (2026-10-28). A stale panel figure is labelled by « Live · HH:MM »; a stale
  * freshness row contradicts itself, since its age is taken against now.
  */
-async function currentFreshnessRow(shopId: string, cached: { row: Record<string, string | null> | null; readAt: string }, now: Date) {
+async function currentFreshnessRow(shopId: string, cached: { row: Record<string, any> | null; readAt: string }, now: Date) {
   if (now.getTime() - Date.parse(cached.readAt) <= INSIGHTS_TTL_SECONDS * 1000) return cached.row;
   try {
     return await freshnessRowLive(shopId);

@@ -181,8 +181,9 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |   |                            # was answered": each query, its SQL and rows) ·
 |   |   |                            # ChatMarkdown (answers as React, never HTML)
 |   |   |-- ui/                      # Button · StatusChip · Dialog (modal shell) ·
-|   |   |                            # FreshnessStrip (Orders / Email / Nightly sync
-|   |   |                            # pills: Insights header + Tickets header) ·
+|   |   |                            # FreshnessStrip (Orders / Email / Nightly sync /
+|   |   |                            # Agents pills: Insights header + Tickets header;
+|   |   |                            # Agents = llm_usage, red on 3 failed calls in a row) ·
 |   |   |                            # TrackingText (tracking numbers -> carrier links,
 |   |   |                            # used by every surface showing a number in prose)
 |   |   |-- settings/                # SettingsView (Insights kit: tabs, cards, tables) ·

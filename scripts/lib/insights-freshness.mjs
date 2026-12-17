@@ -20,7 +20,16 @@ export const FRESHNESS_RULES = Object.freeze({
   /** A nightly run still `processing` after this long has died without closing its row. */
   syncStuckHours: 6,
   /** The topic map is rebuilt by hand; say its age, and flag it past a month. */
-  topicMapStaleDays: 30
+  topicMapStaleDays: 30,
+  /**
+   * The agents' model calls: this many failures in a row, with no success
+   * between, is an outage rather than one bad request. A single pass failing on
+   * its own (a 400 on one prompt) is interleaved with successes and never gets
+   * there; an empty OpenAI balance fails every call and does.
+   */
+  agentFailureStreak: 3,
+  /** No successful model call for this long is worth showing, as for mail. */
+  agentStaleHours: 48
 });
 
 const HOUR = 3_600_000;
@@ -92,6 +101,9 @@ export function describeFreshness(row, now = new Date(), rules = FRESHNESS_RULES
     items.push({ id: 'sync', label: 'Nightly sync', text, tone, at: finished ?? started, code });
   }
 
+  const agents = describeAgents(row.agent_calls, row.agent_last_success_at ?? null, now, rules);
+  if (agents) items.push(agents);
+
   const topicsAt = row.topic_map_built_at ?? null;
   if (topicsAt) {
     items.push({
@@ -105,4 +117,43 @@ export function describeFreshness(row, now = new Date(), rules = FRESHNESS_RULES
   }
 
   return items;
+}
+
+/**
+ * The agents' light, from their latest model calls (`llm_usage`, newest first:
+ * `{ occurred_at, succeeded }`) and the last call that succeeded.
+ *
+ * WHY THIS EXISTS. Every pass fails open: the spam gate keeps the mail, the
+ * categoriser leaves the ticket for a person. That is right for one bad call
+ * and silent for an outage. In December 2026 the OpenAI balance ran out after
+ * Black Friday, every call failed, and ~140 auto-replies became tickets with
+ * nothing on screen to say the agents had stopped.
+ *
+ * Null when the shop has no calls at all: no agent, no light.
+ */
+export function describeAgents(calls, lastSuccessAt, now = new Date(), rules = FRESHNESS_RULES) {
+  const list = Array.isArray(calls) ? calls : [];
+  if (list.length === 0 && !lastSuccessAt) return null;
+  let streak = 0;
+  while (streak < list.length && list[streak]?.succeeded === false) streak += 1;
+  const lastSuccess = lastSuccessAt ?? list.find((c) => c?.succeeded !== false)?.occurred_at ?? null;
+
+  if (streak >= rules.agentFailureStreak) {
+    return {
+      id: 'agents',
+      label: 'Agents',
+      text: lastSuccess ? `failing, last worked ${formatAgo(lastSuccess, now)}` : 'failing, never worked',
+      tone: 'error',
+      at: lastSuccess,
+      code: lastSuccess ? 'agentFailing' : 'agentNeverWorked'
+    };
+  }
+  return {
+    id: 'agents',
+    label: 'Agents',
+    text: `ran ${formatAgo(lastSuccess, now)}`,
+    tone: ageHours(lastSuccess, now) > rules.agentStaleHours ? 'warn' : 'ok',
+    at: lastSuccess,
+    code: 'ran'
+  };
 }

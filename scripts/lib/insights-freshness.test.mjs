@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { describeFreshness, formatAgo } from './insights-freshness.mjs';
+import { describeAgents, describeFreshness, formatAgo } from './insights-freshness.mjs';
 
 const NOW = new Date('2026-09-11T14:00:00Z');
 
@@ -47,4 +47,32 @@ test('ages read the way a person says them', () => {
   assert.equal(formatAgo('2026-09-11T13:20:00Z', NOW), '40 min ago');
   assert.equal(formatAgo('2026-09-11T09:00:00Z', NOW), '5 h ago');
   assert.equal(formatAgo(null, NOW), 'never');
+});
+
+const call = (at, succeeded = true) => ({ occurred_at: at, succeeded });
+
+test('agents: an empty OpenAI balance (every call failing) turns the light red', () => {
+  const calls = [call('2026-09-11T13:50:00Z', false), call('2026-09-11T13:40:00Z', false), call('2026-09-11T13:30:00Z', false)];
+  const item = describeAgents(calls, '2026-09-09T10:00:00Z', NOW);
+  assert.equal(item.tone, 'error');
+  assert.equal(item.code, 'agentFailing');
+  assert.equal(item.text, 'failing, last worked 2 days ago');
+});
+
+test('agents: one failing call between successes is not an outage', () => {
+  const calls = [call('2026-09-11T13:50:00Z', false), call('2026-09-11T13:40:00Z'), call('2026-09-11T13:30:00Z', false)];
+  const item = describeAgents(calls, null, NOW);
+  assert.equal(item.tone, 'ok');
+  assert.equal(item.text, 'ran 20 min ago');
+});
+
+test('agents: two quiet days is a warning; no calls at all is no light', () => {
+  assert.equal(describeAgents([call('2026-09-09T10:00:00Z')], null, NOW).tone, 'warn');
+  assert.equal(describeAgents([], null, NOW), null);
+  assert.equal(byId(describeFreshness(ROW, NOW)).agents, undefined);
+});
+
+test('agents: the strip carries the light when the row has calls', () => {
+  const row = { ...ROW, agent_calls: [call('2026-09-11T13:55:00Z')], agent_last_success_at: '2026-09-11T13:55:00Z' };
+  assert.equal(byId(describeFreshness(row, NOW)).agents.tone, 'ok');
 });

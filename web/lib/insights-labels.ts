@@ -115,8 +115,8 @@ export function countryName(code: string, fallback: string, locale: Locale): str
   }
 }
 
-const FRESHNESS_LABELS = ["orders", "mail", "sync", "topics"];
-const FRESHNESS_CODES = ["synced", "never", "lastMessage", "stuck", "running", "failed", "built"];
+const FRESHNESS_LABELS = ["orders", "mail", "sync", "agents", "topics"];
+const FRESHNESS_CODES = ["synced", "never", "lastMessage", "stuck", "running", "failed", "built", "ran", "agentFailing", "agentNeverWorked"];
 
 /** A freshness item's label and sentence in the reader's language; the server's English stands when a code is unknown. */
 export function freshnessLine(item: FreshnessItem, t: Translate, now: Date = new Date()): { label: string; text: string } {
