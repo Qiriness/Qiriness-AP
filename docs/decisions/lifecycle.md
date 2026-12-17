@@ -43,7 +43,7 @@ Asked for: a ticket nobody can act on yet should leave the queue and come back o
   - count in the fold (it is filtered out before « who spoke last », and a case file or reading keyed to it drops out with it);
   - become the investigation's trigger, the categoriser's latest message or the Case Manager's newest inbound message.
 - **History:** `actors:backfill` re-files stored auto-replies without `--recompute`, by subject, because the headers were never kept. On 2026-10-05: 5 of 2,369 messages, all checked by hand (1 customer, 4 colleagues).
-- **Known gap:** an auto-reply that opens a NEW thread (answering mail we hold no thread for) still creates a ticket. None seen so far.
+- **An auto-reply that opens a NEW thread is dropped (2026-12-17).** This was listed as a known gap with "none seen so far". Since then, `ticket-writer.mjs` checks the same signal on a new conversation, **before Gate 2**: there is no model call, and it does not depend on the model. That independence is the point. After the Black Friday 2026 campaigns, ~140 out-of-office replies became tickets because the OpenAI balance was at zero: Gate 2 failed open on every message, as designed, and kept them all. This check would have dropped the ones that carry the signal. The message goes to the Irrelevant section: it is written to `spam_audit` with the body, `label = irrelevant` and a reason that names the signal, so « Add as ticket » can bring it back. `decided_by` is `blocklist`, because the column admits only `blocklist` and `llm`, and this gate is the deterministic one. Inside an existing thread, nothing changes: the auto-reply is still kept as `automated`.
 
 ### Tickets close themselves after 28 days of silence
 

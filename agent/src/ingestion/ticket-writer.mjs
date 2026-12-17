@@ -80,6 +80,7 @@ export async function writeIngestedMessages(
     messagesEmbedded: 0,
     removed: 0,
     llmSpamFiltered: 0,
+    autoRepliesDropped: 0,
     duplicatesLinked: 0,
     casesCreated: 0,
     relatedLinked: 0,
@@ -143,7 +144,7 @@ export async function writeIngestedMessages(
       record, shopId, item, triage, counts, audit, detectDuplicate, senderLabel, logger, isNewMessage, identity
     );
     if (resolved === null) {
-      continue; // dropped by the LLM spam pass — never written
+      continue; // dropped (an auto-reply opening a thread, or the LLM spam pass) — never written
     }
     const { id: ticketId, caseId } = resolved;
 
@@ -467,6 +468,34 @@ async function resolveTicket(
     // caller of it wanted the same thing.
     await record.recordMessageArrival(existing.id, patch);
     return { id: existing.id, caseId: existing.case_id ?? null };
+  }
+
+  // AN AUTOMATIC REPLY THAT OPENS A THREAD IS NOBODY WRITING TO US. Inside a
+  // thread it is kept as the `automated` actor (auto-reply.mjs); here there is
+  // no thread for it to belong to. It answers mail we hold nothing for — a
+  // campaign or newsletter sent from another platform with this mailbox as its
+  // reply-to — so it would only open a ticket somebody has to close. Found live
+  // after the Black Friday 2026 campaigns filled the queue with out-of-office
+  // replies. Deterministic (the signal ingestion already computed), so it runs
+  // whether or not the LLM pass is wired, and before it, saving the call.
+  // Dropped the way Gate 2 drops `irrelevant`: an audit row with the body, so
+  // the Irrelevant section shows it and « Add as ticket » can bring it back.
+  if (item.message?.direction === 'inbound' && isAutoReply(item.message)) {
+    audit?.record({
+      graphMessageId: item.graphMessageId ?? item.message?.graph_message_id,
+      conversationId: conversation.graph_conversation_id,
+      fromEmail: item.message?.from_email,
+      subject: item.message?.subject,
+      bodyText: item.message?.body_text,
+      outcome: 'blocked',
+      // `spam_audit.decided_by` admits `blocklist` | `llm`; this is the
+      // deterministic gate, and the reason names the rule.
+      decidedBy: 'blocklist',
+      reason: `auto-reply opening a new thread (${item.message?.raw_graph_payload?.autoReply ?? AUTOMATED})`,
+      label: 'irrelevant'
+    });
+    counts.autoRepliesDropped += 1;
+    return null;
   }
 
   // New conversation: run the LLM spam pass (if configured) before creating

@@ -69,6 +69,7 @@ export async function runDeltaPoll({
     removed: 0,
     spamBlocked: 0,
     llmSpamFiltered: 0,
+    autoRepliesDropped: 0,
     spamAudited: 0,
     attachmentsFetched: 0,
     pages: 0,
@@ -155,6 +156,7 @@ export async function runDeltaPoll({
     totals.messagesEmbedded += counts.messagesEmbedded;
     totals.removed += counts.removed;
     totals.llmSpamFiltered += counts.llmSpamFiltered;
+    totals.autoRepliesDropped += counts.autoRepliesDropped ?? 0;
     totals.duplicatesLinked += counts.duplicatesLinked ?? 0;
     totals.relatedLinked += counts.relatedLinked ?? 0;
     totals.skippedNoTicket += counts.skippedNoTicket ?? 0;

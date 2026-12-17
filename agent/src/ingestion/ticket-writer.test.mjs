@@ -372,6 +372,65 @@ test('audits a kept email too, so a pass is reviewable', async () => {
   assert.equal(entry.reason, 'unsure');
 });
 
+// The Black Friday 2026 campaigns went out with this mailbox as reply-to, and
+// every out-of-office answering them opened a ticket.
+function autoReplyMessage({ id, conversationId, at, signal = 'header:auto-submitted' }) {
+  const item = mappedMessage({ id, conversationId, at, subject: 'Réponse automatique : -30% sur tout' });
+  item.message.raw_graph_payload = { ...(item.message.raw_graph_payload || {}), autoReply: signal };
+  return item;
+}
+
+test('an auto-reply opening a new thread is dropped as irrelevant, before the LLM pass', async () => {
+  const store = createFakeStore();
+  const audit = createAuditCollector();
+  let triageCalls = 0;
+  const triage = async () => { triageCalls += 1; return { spam: false, label: 'keep', reason: 'unsure' }; };
+
+  const counts = await writeIngestedMessages(
+    store,
+    store,
+    'shop-1',
+    [autoReplyMessage({ id: 'm1', conversationId: 'c1', at: '2026-11-28T10:00:00Z' })],
+    { triage, audit }
+  );
+
+  assert.equal(triageCalls, 0); // no model call spent on it
+  assert.equal(counts.autoRepliesDropped, 1);
+  assert.equal(counts.ticketsCreated, 0);
+  assert.equal(store.tickets.size, 0);
+  assert.equal(store.messages.size, 0);
+  const [entry] = audit.entries();
+  assert.equal(entry.outcome, 'blocked');
+  assert.equal(entry.label, 'irrelevant');
+  assert.equal(entry.decidedBy, 'blocklist');
+  assert.match(entry.reason, /auto-reply.*header:auto-submitted/);
+});
+
+test('an auto-reply is dropped even when no LLM pass is wired', async () => {
+  const store = createFakeStore();
+  const counts = await writeIngestedMessages(
+    store,
+    store,
+    'shop-1',
+    [autoReplyMessage({ id: 'm1', conversationId: 'c1', at: '2026-11-28T10:00:00Z', signal: 'subject' })]
+  );
+  assert.equal(counts.autoRepliesDropped, 1);
+  assert.equal(store.tickets.size, 0);
+});
+
+test('an auto-reply inside an existing ticket is still kept (it belongs to the thread)', async () => {
+  const store = createFakeStore();
+  await writeIngestedMessages(store, store, 'shop-1', [
+    mappedMessage({ id: 'm1', conversationId: 'c1', at: '2026-11-28T09:00:00Z' })
+  ]);
+  const counts = await writeIngestedMessages(store, store, 'shop-1', [
+    autoReplyMessage({ id: 'm2', conversationId: 'c1', at: '2026-11-28T10:00:00Z' })
+  ]);
+  assert.equal(counts.autoRepliesDropped, 0);
+  assert.equal(counts.messagesIngested, 1);
+  assert.equal(store.messages.size, 2);
+});
+
 test('an untriaged reply produces no audit row (no decision was made)', async () => {
   const store = createFakeStore();
   const audit = createAuditCollector();
