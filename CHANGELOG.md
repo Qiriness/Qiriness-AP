@@ -10,6 +10,15 @@ Three sibling files carry the other halves, and this one deliberately does not d
 
 ---
 
+## Storefront Agent → Chat history; chats kept a year (2026-12-27)
+
+`docs/decisions/storefront-advisor.md` § The chats are kept a year and read back.
+
+- **New page** `/storefront-agent/conversations` (sidebar: Storefront Agent → Chat history): the advisor's chats as ticket-style cards (signed in or anonymous, language, country, first question, intents, marks for failed / escalated / routine / cart / order / 👍 👎) and the chat beside them: header, outcome strip (orders → `/orders/[id]`, products shown, cart adds, model cost), **Conversation** (the transcript, products as storefront links, « No reply » on a failed turn) and **Activity** (one row per turn: intent, route, status, latency, tools, tokens, fallbacks). Period 7 / 30 / 90 / 365 days, search in the words, intent / language / flag filters. No category, assignment, priority or status.
+- **Migration `01_storefront_chat_history.sql`** (two read-only functions, `storefront_agent_conversations` and `storefront_agent_conversation`): **applied to production 2026-12-27**, baseline regenerated (identical to production), file in `archive/`.
+- **Retention:** `STOREFRONT_CHAT_RETENTION_DAYS` defaults to **365** (was 30); disclosure updated. Takes effect on deploy; until then the old 30-day purge keeps running.
+- **Checked:** RPCs on production data (222 chats, 79 with a failed `model_error` turn, one credited order #8140), 7 new unit tests (`conversation-view.test.mjs`), `npm test` 4073/4073, `tsc` and `next lint` clean. **Not rendered in a browser, not deployed** (VALIDATION_LOG 71).
+
 ## Storefront advisor: routine sheet names its code, computer view trimmed (2026-12-12)
 
 `docs/decisions/storefront-advisor.md` § The routine discount.

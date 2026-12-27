@@ -325,7 +325,7 @@ prints only source counts/timestamps. Dev-store end-to-end checks: validation it
 | Purchase summary reader (`purchase-summary-repository.mjs`) | the signed-in customer's own orders: named columns of `shops`, `sales_channels`, `orders` (id, day, channel) and `order_lines` (product, title, quantities, line total), for the signed shop and the signed customer only. Each read writes `data_access_events`. Output limited by `toPurchaseSummary`. Only with `STOREFRONT_CHAT_PURCHASE_HISTORY=on` |
 | Never | `customers`, `orders` for anyone else or in any other way, tickets, any SQL tool. `data-access.test.mjs` enforces it |
 
-Sessions idle for longer than `STOREFRONT_CHAT_RETENTION_DAYS` (30) are purged, along with their messages.
+Sessions idle for longer than `STOREFRONT_CHAT_RETENTION_DAYS` (365 by default since 2026-12-27; was 30) are purged, along with their messages. Storefront Agent → Chat history reads them back.
 
 ### Who is asking (purchase history, Phase 0, 2026-10-13)
 

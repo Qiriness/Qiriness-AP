@@ -197,8 +197,12 @@ function positiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+/**
+ * How long an idle conversation's words are kept. A year (owner, 2026-12-27,
+ * so Storefront Agent → Conversations can be read back); was 30 days.
+ */
 function retentionDays() {
-  return positiveInt(process.env.STOREFRONT_CHAT_RETENTION_DAYS, 30);
+  return positiveInt(process.env.STOREFRONT_CHAT_RETENTION_DAYS, 365);
 }
 
 /** The shop's two caps (chat-caps.mjs): its own numbers, else the defaults; never a reason to fail a message. */

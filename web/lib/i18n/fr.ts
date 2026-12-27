@@ -20,6 +20,7 @@ export const fr: Record<MessageKey, string> = {
   "nav.settings": "Paramètres",
   "nav.storefrontAgent": "Agent boutique",
   "nav.storefrontDashboard": "Tableau de bord",
+  "nav.storefrontChats": "Historique des chats",
   "nav.primary": "Principale",
   "nav.beta": "Bêta",
   "nav.soon": "Bientôt",

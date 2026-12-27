@@ -42,6 +42,15 @@ as its own item: `llm_usage` (item 14), `categorisation_review` (item 15), and
 
 Closed items (a struck-through heading) are archived verbatim in `docs/archive/VALIDATION_LOG-closed.md`; move an item there when its check has been run.
 
+## 71. Storefront Agent → Chat history: data checked on production, page never rendered — 2026-12-27
+
+Checked: both RPCs on production through the app's REST client (222 chats in 30 days, the chat credited with #8140 folds to question/reply pairs with its order, an unknown id returns null), the bodies read-only beforehand (a year's list in 93 ms), `tsc`, `next lint`, `npm test`. After a deploy, on the dashboard:
+- **The page:** Storefront Agent → Chat history opens for Developer and Management, not for contact; the list matches the period; « Kept since » shows the oldest chat.
+- **A chat with a failed turn** shows « No reply: Model call failed » where the reply is missing, and its Activity row says Failed.
+- **Search** (e.g. « livraison ») narrows the list to chats whose words contain it; the filters combine; `?id=` reopens the chat on reload.
+- **Retention:** a chat older than 30 days is still there after 2026-12-27 + 30 days (it would have been purged before).
+- **Phone width:** the list and the chat alternate; « Back to the list » returns.
+
 ## 70. Marketing KPI row from our orders, trend, LTV:CAC: measured in scripts, not rendered — 2026-12-09
 
 After the migration and a deploy, on Qiriness:

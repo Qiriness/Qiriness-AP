@@ -42,5 +42,5 @@ grep -rn "^### <heading>" docs/decisions/
 | Insights | `docs/decisions/insights.md` | 63 | 48,000 |
 | Page speed | `docs/decisions/page-speed.md` | 5 | 3,200 |
 | Interface language | `docs/decisions/interface-language.md` | 3 | 1,031 |
-| Storefront advisor | `docs/decisions/storefront-advisor.md` | 59 | 34,000 |
+| Storefront advisor | `docs/decisions/storefront-advisor.md` | 60 | 34,600 |
 | Social report (2026-10-09) | `docs/decisions/social-report.md` | 5 | 1,477 |

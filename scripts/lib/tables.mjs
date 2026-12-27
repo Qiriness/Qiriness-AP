@@ -180,7 +180,10 @@ export const STOREFRONT_AGENT_T = {
 
 export const STOREFRONT_AGENT_RPC = {
   DASHBOARD: 'storefront_agent_dashboard',
-  ROUTINE_PROFILE: 'storefront_agent_routine_profile'
+  ROUTINE_PROFILE: 'storefront_agent_routine_profile',
+  /** Storefront Agent → Conversations: the list and one transcript (01_storefront_chat_history). */
+  CONVERSATIONS: 'storefront_agent_conversations',
+  CONVERSATION: 'storefront_agent_conversation'
 };
 
 /**

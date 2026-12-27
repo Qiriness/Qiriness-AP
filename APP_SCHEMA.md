@@ -89,7 +89,7 @@ All tables live in `public`, RLS on, service-role only. The management chat read
 
 ## Surfaces
 
-`/home` (management chat) · `/agent-setup` (knowledge library, policies, rules, parameters) · `/tickets` (the queue) · `/conversations` (threads we opened) · `/insights` (eight panels) · `/orders` · `/storefront-agent` (Storefront Agent → Dashboard) · `/settings` · `/login`. Roles and what each page reads: `docs/schema/surfaces.md`.
+`/home` (management chat) · `/agent-setup` (knowledge library, policies, rules, parameters) · `/tickets` (the queue) · `/conversations` (threads we opened) · `/insights` (eight panels) · `/orders` · `/storefront-agent` (Storefront Agent → Dashboard) · `/storefront-agent/conversations` (→ Chat history) · `/settings` · `/login`. Roles and what each page reads: `docs/schema/surfaces.md`.
 
 ## Read Order
 

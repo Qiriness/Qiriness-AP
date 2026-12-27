@@ -18,6 +18,7 @@ export const en = {
   "nav.settings": "Settings",
   "nav.storefrontAgent": "Storefront Agent",
   "nav.storefrontDashboard": "Dashboard",
+  "nav.storefrontChats": "Chat history",
   "nav.primary": "Primary",
   "nav.beta": "Beta",
   "nav.soon": "Soon",

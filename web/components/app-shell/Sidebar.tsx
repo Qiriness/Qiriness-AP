@@ -62,7 +62,7 @@ const NAV: NavItem[] = [
   { labelKey: "nav.orders", href: "/orders", icon: OrdersIcon, available: true },
   { labelKey: "nav.agentSetup", href: "/agent-setup", icon: AgentIcon, available: true },
   { labelKey: "nav.conversations", href: "/conversations", icon: ChatIcon, available: true },
-  // The storefront advisor's own section: one page today. Closed to the roles
+  // The storefront advisor's own section: the dashboard and its chats. Closed to the roles
   // that may not see revenue (dashboard-auth.mjs), since it leads with it.
   {
     labelKey: "nav.storefrontDashboard",
@@ -71,6 +71,14 @@ const NAV: NavItem[] = [
     icon: SparkleIcon,
     available: true,
     visibleTo: (role) => role !== null && canAccessPath(role, "/storefront-agent"),
+  },
+  // The advisor's chats read back, words and all; same roles as the Dashboard.
+  {
+    labelKey: "nav.storefrontChats",
+    href: "/storefront-agent/conversations",
+    icon: ChatIcon,
+    available: true,
+    visibleTo: (role) => role !== null && canAccessPath(role, "/storefront-agent/conversations"),
   },
   { labelKey: "nav.settings", href: "/settings", icon: SettingsIcon, available: true },
 ];

@@ -6,7 +6,7 @@ import { STOREFRONT_AGENT_T, STOREFRONT_CHAT_T } from './lib/tables.mjs';
 
 // The storefront agent's turns from before migration 07, rebuilt from the chat
 // log into storefront_agent_turns (turn-backfill.mjs), so the dashboard has the
-// history the log still holds (it is purged after STOREFRONT_CHAT_RETENTION_DAYS).
+// history the log still holds (it is purged after STOREFRONT_CHAT_RETENTION_DAYS, 365 by default).
 //
 //   npm run storefront:backfill-turns -- --dry-run     count what would be written, write nothing
 //   npm run storefront:backfill-turns                  write the missing turns

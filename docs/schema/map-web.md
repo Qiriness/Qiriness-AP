@@ -19,6 +19,8 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |   |-- storefront-agent/page.tsx     # Server Component: Storefront Agent -> Dashboard
 |   |   |                                 # (?range=7d|30d|90d or ?from=&to=); not contact;
 |   |   |                                 # « Chat limits » at its foot (the chat's caps)
+|   |   |-- storefront-agent/conversations/page.tsx  # Server Component: Storefront Agent ->
+|   |   |                                 # Chat history (?days=7|30|90|365, ?q=, ?id=); not contact
 |   |   |-- orders/page.tsx               # Server Component: every Shopify order, paged
 |   |   |                                 # in SQL; reads ?status= ?country= ?vip= ?page=
 |   |   |-- orders/[id]/page.tsx          # Server Component: one order on cards
@@ -70,6 +72,9 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |       |-- storefront-agent/caps/route.ts # PUT { shop, daily, session }: the storefront
 |   |       |                                 # chat's caps for an advisor shop (chat-caps.mjs);
 |   |       |                                 # not contact
+|   |       |-- storefront-agent/conversations/route.ts # GET ?days=&q=: the advisor's chats
+|   |       |-- storefront-agent/conversations/[id]/route.ts # GET one chat, folded; 404
+|   |       |                                 # outside the advisor's shops; not contact
 |   |       |-- company-policies/route.ts     # GET the library · POST a new policy
 |   |       |-- company-policies/[key]/route.ts  # PUT save (text change raises the
 |   |       |                                # version; stale save refused)
@@ -163,7 +168,9 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |   |-- storefront-agent/        # AgentFilters (7/30/90 days + custom, URL state) ·
 |   |   |                            # StorefrontAgentView (the sections, Insights kit) ·
 |   |   |                            # RoutineDonut (one routine answer: donut + legend) ·
-|   |   |                            # ChatCapsCard (the two caps, a number each)
+|   |   |                            # ChatCapsCard (the two caps, a number each) ·
+|   |   |                            # StorefrontChatsView (Chat history: the chats as
+|   |   |                            # cards, the transcript | Activity beside them)
 |   |   |-- icons.tsx                # inline SVG icon set
 |   |   |-- app-shell/               # AppShell (top bar + drawer; fetches /api/auth/me
 |   |   |                            # once for both; runs sidebar navigation in a
@@ -319,6 +326,9 @@ The Next.js dashboard: every route, API handler, component and server module. Pa
 |   |       |                    # storefront-agent/dashboard-service (the
 |   |       |                    # advisor's shops, its range, the dashboard RPC
 |   |       |                    # for the window and the one before, priced) ·
+|   |       |                    # storefront-agent/conversations-service (the
+|   |       |                    # advisor's chats: list + one transcript, over
+|   |       |                    # conversation-view.mjs) ·
 |   |       |                    # dropped-mail-service · knowledge-errors ·
 |   |       |                    # cache-tags (the shared-cache tags `tickets`
 |   |       |                    # and `insights`; ticketsChanged after a

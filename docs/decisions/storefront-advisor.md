@@ -2,6 +2,16 @@
 
 ## Storefront advisor
 
+### The chats are kept a year and read back (2026-12-27)
+
+Storefront Agent → Chat history (`/storefront-agent/conversations`) shows the advisor's conversations, words and all, laid out like Tickets.
+
+- **A year, not 30 days** (owner, 2026-12-27: « keep conversations for a year »). `STOREFRONT_CHAT_RETENTION_DAYS` defaults to 365 in `storefront-chat-service.ts`; the purge still runs when a new session opens, on `last_activity_at`. Only chats still inside the old 30 days on the deploy survive (the log then reached back to 2026-11-27); older words are gone, their turns remain in `storefront_agent_turns`. `MERCHANT_DATA_USE_DISCLOSURE.md` says a year; if the app declares a retention period to Shopify it must match.
+- **Signed in or anonymous, never who** (owner's default, same day). The log holds only an HMAC `identity` ref (§ Purchase history: identity from the signature only); the page does not reverse it against `customers`, and the detail RPC does not return it, the knowledge trace or the advisor's profile.
+- **Same roles as the Dashboard**, closed to contact by the `/storefront-agent` prefix (owner's default). **Views are not logged** in `data_access_events` (owner, same day).
+- **No ticket machinery.** No category, assignment, priority, status or snooze: a chat is read, not worked. The card's edge says what came of it instead (failed / escalated / order).
+- **A failed turn is shown as « No reply »**, from the turn row joined on `user_message_id`: on 2026-12-27, 79 of the 222 chats in 30 days held a `model_error` turn with no reply.
+
 ### The product page asks the advisor from an app block, not a theme section (2026-11-08)
 
 **The owner's ask:** at the bottom of the product page's right-hand column, under « Des questions », a box headed « Posez toutes vos questions à notre Conseillère Beauté ». It holds preset questions (delivery times, return policy, how to use) and a message bar. Sending opens the chat and asks there.
@@ -75,7 +85,7 @@ Owner: « add a thumbs up/down in the chat for accuracy ». Migration 08.
 
 The Storefront Agent dashboard (`/storefront-agent`) is read from `storefront_agent_turns`, one word-free row per turn, written by `turn-metrics.mjs` after each reply (migration 07).
 
-- **Why a table of its own.** `storefront_chat_messages` is purged after 30 days (`STOREFRONT_CHAT_RETENTION_DAYS`), and a 90-day range with its comparison needs 180. It also held no total latency (only per-model-call ms), no record of a failed turn (a 503 left only the question) and no contact flag. The turn row has codes, counts, durations and product ids only, so it is kept like `advisory_events`, with no purge.
+- **Why a table of its own.** `storefront_chat_messages` was purged after 30 days (`STOREFRONT_CHAT_RETENTION_DAYS`; a year since 2026-12-27, § The chats are kept a year and read back), and a 90-day range with its comparison needs 180. It also held no total latency (only per-model-call ms), no record of a failed turn (a 503 left only the question) and no contact flag. The turn row has codes, counts, durations and product ids only, so it is kept like `advisory_events`, with no purge.
 - **Measured on the dev store's log (707 questions, 2026-10-05 → 10-30), rebuilt by the backfill:** 513 LLM turns, 191 rule-based (`model_skipped`: builder questions 130, routine cards 33, cart answers 24, purchase question 4), 3 mock; 19 questions never answered; P50 3.5 s, P95 9.5 s (LLM 4.5 / 10.6 s, rules 0.2 / 3.0 s); 26 policy/FAQ lookups that found nothing; 132 turns with a fallback.
 - **Rule-based vs LLM is per turn**, by whether a model was called. A conversation mixes both (a routine builder is mostly rules), so conversation-level rates cannot be split by route. Click and add-to-cart rates per route count turns that showed products and whose products were then clicked/added in that conversation.
 - **Intent is a rule over the trace, not a model call** (`intentOfTurn`): routine builder → reordering (repurchase opening, purchase question, past purchases) → customer service (order lookup, contact link) → FAQ (policy/FAQ/shopping lookups, offers or delivery chips) → product discovery (cards, product tools, buying answers) → other. A conversation takes the intent most of its turns had, `other` only when nothing else.
