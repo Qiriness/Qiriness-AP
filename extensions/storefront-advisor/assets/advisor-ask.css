@@ -10,7 +10,7 @@
   display: block;
   padding: 18px 18px 16px;
   border: 1px solid var(--sa-ask-line);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--sa-ask-surface);
   font-family: inherit;
   color: inherit;
@@ -71,7 +71,7 @@
   gap: 7px;
   padding: 7px 13px 7px 10px;
   border: 1px solid var(--sa-ask-line);
-  border-radius: 999px;
+  border-radius: 5px;
   background: #ffffff;
   color: inherit;
   font-size: 13px;
@@ -94,21 +94,22 @@
   stroke-linejoin: round;
 }
 
+/* The chat's own message bar and send button (.sa-composer, .sa-send in advisor.css): keep the two alike. White, as the card is already ivory. */
 .sa-ask__form {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 14px 0 0;
-  padding: 5px 5px 5px 16px;
+  padding: 6px 6px 6px 18px;
   border: 1px solid var(--sa-ask-line);
-  border-radius: 999px;
+  border-radius: 14px;
   background: #ffffff;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 /* Selected: the bar's border darkens and a soft halo shows (owner, 2026-11-08: no rectangle round the field). */
 .sa-ask__form:focus-within {
-  border-color: var(--sa-ask-accent);
-  box-shadow: 0 0 0 3px rgba(35, 32, 28, 0.06);
+  border-color: rgba(35, 32, 28, 0.35);
+  box-shadow: 0 0 0 4px rgba(35, 32, 28, 0.05);
 }
 
 .sa-ask__input {
@@ -132,7 +133,7 @@
   font-size: 16px;
   letter-spacing: normal;
 }
-.sa-ask__input::placeholder { color: inherit; opacity: 0.55; }
+.sa-ask__input::placeholder { color: #6f6861; opacity: 1; }
 /* The theme's own focus ring (an outline or a box-shadow on every input) is the rectangle: removed. */
 .sa-ask .sa-ask__input:focus,
 .sa-ask .sa-ask__input:focus-visible {
@@ -146,21 +147,23 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 10px;
   background: var(--sa-ask-accent);
-  transition: transform 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 .sa-ask__send:hover { transform: translateX(1px); }
+/* Quiet until there is something to send, as in the chat. */
+.sa-ask__form:has(.sa-ask__input:placeholder-shown) .sa-ask__send { opacity: 0.45; }
 .sa-ask__send svg {
   width: 18px;
   height: 18px;
   fill: none;
   stroke: #ffffff;
-  stroke-width: 1.8;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -189,28 +192,40 @@
 }
 
 /*
- * Phone: the questions stay on one row as equal tiles, icon over label. As pills they took a row each
+ * Phone: the questions stay on one row as equal tiles, icon beside a label of two lines at most. As pills they took a row each
  * and doubled the card's height. A fourth question (custom_question) makes it two rows of two.
  */
 @media (max-width: 640px) {
   .sa-ask { padding: 14px 12px 12px; }
   .sa-ask__title { font-size: 16px; }
   .sa-ask__chips { gap: 6px; margin-top: 10px; }
-  .sa-ask__chips li { display: flex; flex: 1 1 0; min-width: 0; }
+  /* Equal, but never narrower than the longest word (« Rückgaberecht »). */
+  .sa-ask__chips li { display: flex; flex: 1 1 0; min-width: min-content; }
   .sa-ask__chips li:first-child:nth-last-child(n + 4),
   .sa-ask__chips li:first-child:nth-last-child(n + 4) ~ li { flex-basis: calc(50% - 3px); }
   .sa-ask__chip {
-    flex-direction: column;
     justify-content: center;
     gap: 4px;
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: min-content;
     padding: 8px 2px;
-    border-radius: 4px;
     font-size: 12px;
-    text-align: center;
-    overflow-wrap: anywhere;
+    text-align: left;
   }
-  .sa-ask__form { margin-top: 10px; }
+  .sa-ask__chip svg { width: 14px; height: 14px; }
+  .sa-ask__form { margin-top: 10px; padding: 4px 4px 4px 16px; }
+  .sa-ask__input { padding: 5px 0; }
+  .sa-ask__send { width: 34px; height: 34px; }
+}
+
+@media (min-width: 375px) and (max-width: 640px) {
+  .sa-ask__chip { padding-left: 6px; }
+}
+
+/* The narrowest phones: no room beside the icon for the longest words (« devoluciones »). */
+@media (max-width: 359px) {
+  .sa-ask__chip { text-align: center; }
+  .sa-ask__chip svg { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
