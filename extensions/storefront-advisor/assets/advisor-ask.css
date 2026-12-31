@@ -10,7 +10,7 @@
   display: block;
   padding: 18px 18px 16px;
   border: 1px solid var(--sa-ask-line);
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--sa-ask-surface);
   font-family: inherit;
   color: inherit;
@@ -186,6 +186,31 @@
   margin: 10px 0 0;
   font-size: 12px;
   opacity: 0.6;
+}
+
+/*
+ * Phone: the questions stay on one row as equal tiles, icon over label. As pills they took a row each
+ * and doubled the card's height. A fourth question (custom_question) makes it two rows of two.
+ */
+@media (max-width: 640px) {
+  .sa-ask { padding: 14px 12px 12px; }
+  .sa-ask__title { font-size: 16px; }
+  .sa-ask__chips { gap: 6px; margin-top: 10px; }
+  .sa-ask__chips li { display: flex; flex: 1 1 0; min-width: 0; }
+  .sa-ask__chips li:first-child:nth-last-child(n + 4),
+  .sa-ask__chips li:first-child:nth-last-child(n + 4) ~ li { flex-basis: calc(50% - 3px); }
+  .sa-ask__chip {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    padding: 8px 2px;
+    border-radius: 4px;
+    font-size: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .sa-ask__form { margin-top: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

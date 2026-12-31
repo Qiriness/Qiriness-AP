@@ -27,6 +27,7 @@ Storefront Agent → Chat history (`/storefront-agent/conversations`) shows the 
 - **A typed question has an empty id and goes as a typed message.** If a reply is still on its way, the question is put in the chat's message bar rather than dropped.
 - **No embed, no box.** Without `#storefront-advisor` on the page, the box hides itself. The theme editor still shows it, with a note on turning the embed on.
 - **The theme's look, not the chat's.** The box takes the theme's fonts and text colour, so it reads as part of the page. Its controls are reset so the theme's button and input styles cannot reach them. It is translatable: not `notranslate`, so Weglot treats it as page text, plus the extension's six locale files.
+- **On a phone the presets share one row** (owner, 2026-12-31: customers use them, but stacked in three rows they made the card too big). Up to 640px wide they are equal tiles, icon over label; a fourth question makes it two rows of two. Not a sideways scroll, which would hide the third question. The card's corners are 4px (owner, same day).
 - **`advisor.js` stays under Theme Check's 10,000 B.** The hook is four lines (9,924 B).
 
 ### The cart's code rows are read by the cart's codes (2026-11-08)
